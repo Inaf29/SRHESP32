@@ -1,0 +1,2999 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health Monitor SRHV1.0 — Pemantau Kesehatan ESP32</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS v3.4.17 -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Nunito"', 'sans-serif'],
+            display: ['"Nunito"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            alabaster: '#F6F1EA',
+            cream: '#FAF6F0',
+            ivory: '#FCF9F4',
+            charcoal: '#2D2926',
+            warmgray: '#7D746D',
+            sage: {
+              sidebar: '#CFE2D8',
+              light: '#DCEBE3',
+              DEFAULT: '#57887A',
+              dark: '#3B5E54',
+            },
+            peach: {
+              light: '#F9D8C9',
+              DEFAULT: '#E9805A',
+              dark: '#C65D38',
+            },
+            butter: '#FCE8C8',
+            sky: '#D9E6EE',
+            lavender: '#E6DDF0',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js v4.4.0 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Nunito', sans-serif;
+      background-color: #F6F1EA;
+      color: #2D2926;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+       SOFT 3D CLAYMORPHISM SURFACES & CONTROLS
+       ============================================================ */
+    .clay-card {
+      background: linear-gradient(145deg, #FFFDF9 0%, #F9F4EC 100%);
+      border-radius: 28px;
+      box-shadow:
+        0 14px 28px -8px rgba(45, 41, 38, 0.08),
+        0 4px 10px -2px rgba(45, 41, 38, 0.04),
+        inset 0 2px 4px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px rgba(45, 41, 38, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+
+    .clay-sidebar {
+      background: linear-gradient(160deg, #D7E8DF 0%, #C4DBD0 100%);
+      box-shadow:
+        0 18px 36px -10px rgba(59, 94, 84, 0.16),
+        inset 0 2px 5px rgba(255, 255, 255, 0.85),
+        inset 0 -4px 8px rgba(59, 94, 84, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .clay-sage {
+      background: linear-gradient(145deg, #E4F1EA 0%, #D2E5DB 100%);
+      border-radius: 26px;
+      box-shadow:
+        0 12px 24px -8px rgba(59, 94, 84, 0.14),
+        inset 0 2px 4px rgba(255, 255, 255, 0.9),
+        inset 0 -3px 6px rgba(59, 94, 84, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .clay-peach {
+      background: linear-gradient(145deg, #FCE2D6 0%, #F5CCB9 100%);
+      border-radius: 26px;
+      box-shadow:
+        0 12px 24px -8px rgba(198, 93, 56, 0.15),
+        inset 0 2px 4px rgba(255, 255, 255, 0.9),
+        inset 0 -3px 6px rgba(198, 93, 56, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .clay-butter {
+      background: linear-gradient(145deg, #FDF0D8 0%, #F9DFB6 100%);
+      border-radius: 26px;
+      box-shadow:
+        0 12px 24px -8px rgba(181, 134, 62, 0.15),
+        inset 0 2px 4px rgba(255, 255, 255, 0.92),
+        inset 0 -3px 6px rgba(181, 134, 62, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .clay-sky {
+      background: linear-gradient(145deg, #E3EEF5 0%, #CDDFEA 100%);
+      border-radius: 26px;
+      box-shadow:
+        0 12px 24px -8px rgba(72, 114, 142, 0.15),
+        inset 0 2px 4px rgba(255, 255, 255, 0.92),
+        inset 0 -3px 6px rgba(72, 114, 142, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .clay-lavender {
+      background: linear-gradient(145deg, #EFE8F7 0%, #DDD1EB 100%);
+      border-radius: 26px;
+      box-shadow:
+        0 12px 24px -8px rgba(114, 92, 145, 0.14),
+        inset 0 2px 4px rgba(255, 255, 255, 0.92),
+        inset 0 -3px 6px rgba(114, 92, 145, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .clay-inset {
+      background: #F2ECE3;
+      box-shadow:
+        inset 3px 3px 7px rgba(45, 41, 38, 0.08),
+        inset -2px -2px 6px rgba(255, 255, 255, 0.85);
+    }
+
+    .clay-nav-active {
+      background: linear-gradient(145deg, #FFFDF9 0%, #F7F1E7 100%);
+      box-shadow:
+        0 8px 18px -4px rgba(59, 94, 84, 0.18),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 4px rgba(45, 41, 38, 0.05);
+      color: #2D2926;
+    }
+
+    .clay-btn-terracotta {
+      background: linear-gradient(145deg, #F08F6B 0%, #DF714B 100%);
+      color: #FFFFFF;
+      box-shadow:
+        0 10px 20px -5px rgba(223, 113, 75, 0.45),
+        inset 0 2px 3px rgba(255, 255, 255, 0.55),
+        inset 0 -3px 5px rgba(156, 63, 32, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .clay-btn-terracotta:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .clay-btn-sage {
+      background: linear-gradient(145deg, #65998A 0%, #4B7A6C 100%);
+      color: #FFFFFF;
+      box-shadow:
+        0 10px 20px -5px rgba(75, 122, 108, 0.42),
+        inset 0 2px 3px rgba(255, 255, 255, 0.5),
+        inset 0 -3px 5px rgba(38, 68, 59, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .clay-btn-sage:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .clay-btn-cream {
+      background: linear-gradient(145deg, #FFFFFF 0%, #F5EFE6 100%);
+      color: #2D2926;
+      box-shadow:
+        0 8px 18px -5px rgba(45, 41, 38, 0.12),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 4px rgba(45, 41, 38, 0.06);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .clay-btn-cream:hover {
+      transform: translateY(-1px);
+    }
+
+    .clay-icon-3d {
+      box-shadow:
+        0 8px 16px -4px rgba(45, 41, 38, 0.12),
+        inset 0 2px 3px rgba(255, 255, 255, 0.85),
+        inset 0 -2px 4px rgba(45, 41, 38, 0.08);
+    }
+
+    /* Heartbeat gentle pulse */
+    @keyframes heartbeatSoft {
+      0%, 100% { transform: scale(1); }
+      20% { transform: scale(1.14); }
+      40% { transform: scale(1); }
+      60% { transform: scale(1.08); }
+    }
+    .animate-heartbeat {
+      animation: heartbeatSoft 1.3s ease-in-out infinite;
+    }
+
+    /* SOS Urgent Pulse */
+    @keyframes sosRingPulse {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    .animate-sos-ring {
+      animation: sosRingPulse 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(246, 241, 234, 0.6);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(125, 116, 109, 0.28);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(125, 116, 109, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-alabaster text-charcoal selection:bg-peach-light selection:text-charcoal">
+
+  <!-- ============================================================
+       MAIN APP SHELL
+       ============================================================ -->
+  <div class="min-h-screen flex flex-col lg:flex-row max-w-[1600px] mx-auto p-3 sm:p-5 lg:p-6 gap-5 pb-24 lg:pb-6">
+
+    <!-- MOBILE DRAWER BACKDROP -->
+    <div id="mobileDrawerBackdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-charcoal/30 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <!-- ============================================================
+         1. LEFT NAVIGATION SIDEBAR (Desktop Fixed / Mobile Slide Drawer)
+         ============================================================ -->
+    <aside id="appSidebar" class="fixed lg:sticky top-3 left-3 bottom-3 lg:top-6 z-50 lg:z-20 w-[275px] shrink-0 clay-sidebar rounded-[32px] p-5 flex flex-col justify-between transition-transform duration-300 -translate-x-[120%] lg:translate-x-0 h-[calc(100vh-24px)] lg:h-[calc(100vh-48px)]">
+      <div>
+        <!-- Brand Badge -->
+        <div class="flex items-center justify-between mb-6 px-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#5E9384] to-[#3B5E54] clay-icon-3d flex items-center justify-center text-white">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                <path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>
+              </svg>
+            </div>
+            <div>
+              <span class="font-display font-extrabold text-sm tracking-tight text-charcoal block leading-none">Health Monitor</span>
+              <span class="text-[11px] font-bold text-sage-dark tracking-wider uppercase">SRHV1.0 · ESP32</span>
+            </div>
+          </div>
+          <button onclick="toggleMobileDrawer(false)" class="lg:hidden w-8 h-8 rounded-full bg-cream/80 flex items-center justify-center text-charcoal">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- User Avatar & Dynamic Greeting -->
+        <div class="bg-cream/65 backdrop-blur-xs rounded-[24px] p-3.5 mb-6 flex items-center gap-3 shadow-inner border border-white/60">
+          <div id="sidebarAvatar" class="w-12 h-12 rounded-full bg-gradient-to-br from-[#F39B7B] to-[#E9805A] clay-icon-3d flex items-center justify-center text-white font-display font-extrabold text-lg shrink-0">
+            T
+          </div>
+          <div class="min-w-0">
+            <p id="sidebarGreeting" class="font-display font-extrabold text-base text-charcoal truncate">Halo, Tamu!</p>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span id="cloudSyncLabel" class="text-xs font-semibold text-warmgray truncate">Mode Offline (Lokal)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="space-y-1.5" aria-label="Navigasi Utama">
+          <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn clay-nav-active w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold transition-all active:scale-95">
+            <span class="w-8 h-8 rounded-xl bg-sage-light/80 flex items-center justify-center text-sage-dark shadow-xs">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M4 13h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v8c0 .55.45 1 1 1zm0 8h6c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1zm10 0h6c.55 0 1-.45 1-1v-8c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1v8c0 .55.45 1 1 1zM13 4v4c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1z"/></svg>
+            </span>
+            <span>Dashboard</span>
+          </button>
+
+          <button onclick="switchTab('vitals')" data-nav="vitals" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-sage-dark hover:bg-cream/40 transition-all active:scale-95">
+            <span class="w-8 h-8 rounded-xl bg-cream/60 flex items-center justify-center text-sage-dark">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+            <span>Vitals &amp; Grafik</span>
+          </button>
+
+          <button onclick="switchTab('history')" data-nav="history" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-sage-dark hover:bg-cream/40 transition-all active:scale-95">
+            <span class="w-8 h-8 rounded-xl bg-cream/60 flex items-center justify-center text-sage-dark">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+            </span>
+            <span>Riwayat Data</span>
+          </button>
+
+          <button onclick="switchTab('ai')" data-nav="ai" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-sage-dark hover:bg-cream/40 transition-all active:scale-95">
+            <span class="w-8 h-8 rounded-xl bg-cream/60 flex items-center justify-center text-sage-dark">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4Z"/><path d="M16 14H8a4 4 0 0 0-4 4v2h16v-2a4 4 0 0 0-4-4Z"/></svg>
+            </span>
+            <span>Ringkasan AI</span>
+          </button>
+
+          <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-sage-dark hover:bg-cream/40 transition-all active:scale-95">
+            <span class="w-8 h-8 rounded-xl bg-cream/60 flex items-center justify-center text-sage-dark">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span>
+            <span>Pengaturan Akun</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Sidebar Card: SOS & Koneksi BLE -->
+      <div class="clay-peach !rounded-[24px] p-4 mt-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-peach-dark">Proteksi Darurat</span>
+          <span id="sidebarBleBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/75 text-charcoal">Standby</span>
+        </div>
+        <p class="text-xs text-charcoal/80 leading-relaxed mb-3">
+          Deteksi otomatis 15 detik aktif untuk anomali HR &amp; SpO₂ kritis.
+        </p>
+        <button onclick="triggerManualSOS()" class="w-full py-2.5 px-4 rounded-2xl clay-btn-terracotta font-display font-extrabold text-sm flex items-center justify-center gap-2 active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          <span>SOS Manual</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ============================================================
+         MAIN WORKSPACE COLUMN
+         ============================================================ -->
+    <main class="flex-1 min-w-0 flex flex-col gap-5">
+
+      <!-- 2. TOP HEADER BAR -->
+      <header class="clay-card !rounded-[26px] px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 relative z-30">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileDrawer(true)" class="lg:hidden w-10 h-10 rounded-2xl clay-btn-cream flex items-center justify-center text-charcoal active:scale-95" aria-label="Buka Menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="font-display font-extrabold text-xl sm:text-2xl text-charcoal tracking-tight">Dashboard</h1>
+            <p id="headerSubDate" class="text-xs font-semibold text-warmgray hidden sm:block">Pemantau Kesehatan Real-Time ESP32</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- BLE Connection Status Pill -->
+          <div id="bleStatusPill" class="clay-inset px-3.5 py-2 rounded-full flex items-center gap-2 text-xs font-bold text-charcoal">
+            <span id="bleStatusDot" class="w-2.5 h-2.5 rounded-full bg-stone-400"></span>
+            <span id="bleStatusText">Disconnected</span>
+          </div>
+
+          <!-- Vital Alert Notification Bell -->
+          <div class="relative">
+            <button onclick="toggleAlertPopover()" class="w-10 h-10 rounded-full clay-btn-cream flex items-center justify-center text-charcoal relative active:scale-95" aria-label="Notifikasi Peringatan Vital">
+              <svg class="w-5 h-5 text-charcoal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              <span id="alertBadgeCount" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-peach text-white text-[11px] font-extrabold flex items-center justify-center shadow-sm">0</span>
+            </button>
+
+            <!-- Alert Dropdown Popover -->
+            <div id="alertPopover" class="hidden absolute right-0 mt-3 w-80 sm:w-96 clay-card p-4 z-50">
+              <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-charcoal/10">
+                <span class="font-display font-extrabold text-sm text-charcoal">Peringatan Vital</span>
+                <button onclick="clearAlertNotifications()" class="text-xs font-bold text-peach-dark hover:underline">Bersihkan</button>
+              </div>
+              <div id="alertNotificationList" class="max-h-64 overflow-y-auto space-y-2 text-xs">
+                <p class="text-warmgray text-center py-4">Belum ada peringatan vital tercatat.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Account Pill Button -->
+          <button onclick="handleAccountPillClick()" id="accountPillBtn" class="clay-btn-cream px-3.5 py-2 rounded-full flex items-center gap-2 text-xs sm:text-sm font-bold text-charcoal active:scale-95">
+            <span class="w-6 h-6 rounded-full bg-sage-light text-sage-dark flex items-center justify-center font-extrabold text-xs" id="headerUserInitial">T</span>
+            <span id="headerUserLabel" class="max-w-[110px] truncate">Masuk / Tamu</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- LIVE VITAL WARNING BANNER (Shown dynamically on alert) -->
+      <div id="liveAlertBanner" class="hidden clay-peach !rounded-[22px] px-5 py-3.5 flex items-center justify-between gap-3 border-2 border-peach/40">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-2xl bg-peach text-white flex items-center justify-center shrink-0 clay-icon-3d">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          </div>
+          <div>
+            <p id="liveAlertTitle" class="font-display font-extrabold text-sm text-charcoal">Peringatan Vital Terdeteksi</p>
+            <p id="liveAlertDesc" class="text-xs font-semibold text-charcoal/80">Parameter kesehatan berada di luar ambang ideal.</p>
+          </div>
+        </div>
+        <button onclick="dismissAlertBanner()" class="px-3 py-1.5 rounded-xl bg-white/80 text-xs font-bold text-charcoal hover:bg-white active:scale-95">Tutup</button>
+      </div>
+
+      <!-- ============================================================
+           TAB 1: DASHBOARD VIEW (PRIMARY)
+           ============================================================ -->
+      <section id="view-dashboard" class="space-y-5">
+
+        <!-- 3. HERO WELCOME BANNER -->
+        <div class="clay-peach p-6 sm:p-7 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="max-w-xl z-10 text-center md:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/65 text-xs font-extrabold text-peach-dark mb-3 shadow-2xs">
+              <span class="w-2 h-2 rounded-full bg-peach animate-pulse"></span>
+              <span>ESP32 BLE Telemetry · 20-Byte CRC16</span>
+            </div>
+            <h2 id="heroGreeting" class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal tracking-tight leading-tight">
+              Selamat Pagi, Tamu!
+            </h2>
+            <p class="text-sm sm:text-base font-medium text-charcoal/80 mt-2 leading-relaxed">
+              Pantau detak jantung, saturasi oksigen, dan aktivitas harianmu secara real-time.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 mt-5">
+              <button id="btnConnectBle" onclick="toggleBleConnection()" class="clay-btn-terracotta px-5 py-3 rounded-full font-display font-extrabold text-sm flex items-center gap-2.5 active:scale-95">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+                <span id="btnConnectBleText">Connect Device</span>
+              </button>
+
+              <button id="btnDemoMode" onclick="toggleDemoMode()" class="clay-btn-sage px-5 py-3 rounded-full font-display font-extrabold text-sm flex items-center gap-2.5 active:scale-95">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span id="btnDemoModeText">Mode Demo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Soft 3D Clay Decorative Health Illustration -->
+          <div class="shrink-0 relative w-44 h-36 sm:w-52 sm:h-40 flex items-center justify-center select-none" aria-hidden="true">
+            <svg viewBox="0 0 220 170" class="w-full h-full drop-shadow-md">
+              <defs>
+                <radialGradient id="clayHeartGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#FFAE92"/>
+                  <stop offset="55%" stop-color="#E9805A"/>
+                  <stop offset="100%" stop-color="#C65D38"/>
+                </radialGradient>
+                <radialGradient id="clayOrbSage" cx="30%" cy="25%" r="70%">
+                  <stop offset="0%" stop-color="#9BD0BF"/>
+                  <stop offset="65%" stop-color="#57887A"/>
+                  <stop offset="100%" stop-color="#3B5E54"/>
+                </radialGradient>
+                <radialGradient id="clayOrbSky" cx="30%" cy="25%" r="70%">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="60%" stop-color="#B9D7EA"/>
+                  <stop offset="100%" stop-color="#7FA8C4"/>
+                </radialGradient>
+                <linearGradient id="watchBand" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFDF9"/>
+                  <stop offset="100%" stop-color="#EADFD2"/>
+                </linearGradient>
+              </defs>
+              <!-- Floating Pastel Clay Spheres -->
+              <circle cx="38" cy="42" r="18" fill="url(#clayOrbSage)" opacity="0.92"/>
+              <circle cx="185" cy="38" r="14" fill="url(#clayOrbSky)" opacity="0.95"/>
+              <circle cx="182" cy="132" r="20" fill="url(#clayOrbSage)" opacity="0.85"/>
+              <!-- Smartwatch Clay Body -->
+              <rect x="74" y="14" width="72" height="142" rx="28" fill="url(#watchBand)"/>
+              <rect x="64" y="34" width="92" height="102" rx="30" fill="#FCF9F4" stroke="#FFFFFF" stroke-width="3"/>
+              <rect x="73" y="43" width="74" height="84" rx="22" fill="#2D2926"/>
+              <!-- 3D Clay Heart Inside Watch -->
+              <path d="M110 104 C110 104 86 89 86 73 C86 64 93 58 101 58 C106 58 109 61 110 64 C111 61 114 58 119 58 C127 58 134 64 134 73 C134 89 110 104 110 104 Z" fill="url(#clayHeartGrad)"/>
+              <!-- Pulse Wave -->
+              <path d="M82 83 H96 L101 73 L108 93 L114 78 L119 83 H138" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- O2 Pill Badge -->
+              <rect x="22" y="104" width="54" height="28" rx="14" fill="#FCF9F4"/>
+              <text x="49" y="122" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="12" fill="#3B5E54">Health</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 4. ROW OF 4 MAIN KPI CARDS (4 Col Desktop, 2x2 Mobile) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <!-- KPI 1: Heart Rate (Sage) -->
+          <div class="clay-sage p-4 sm:p-5 flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#6BA191] to-[#4A796B] clay-icon-3d flex items-center justify-center text-white shrink-0">
+                <svg id="kpiHeartIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </div>
+              <span id="kpiHrZoneBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/75 text-sage-dark">Menunggu</span>
+            </div>
+
+            <div class="mt-3">
+              <p class="text-xs font-bold text-sage-dark/85 uppercase tracking-wide">Heart Rate</p>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="kpiHrValue" class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal tabular-nums">--</span>
+                <span class="text-xs sm:text-sm font-bold text-warmgray">bpm</span>
+              </div>
+            </div>
+
+            <!-- Mini Sparkline Chart -->
+            <div class="h-10 mt-2 w-full">
+              <canvas id="hrSparklineCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- KPI 2: Blood Oxygen SpO2 (Peach) -->
+          <div class="clay-peach p-4 sm:p-5 flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F29674] to-[#DC6E48] clay-icon-3d flex items-center justify-center text-white shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </div>
+              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/75 text-peach-dark">Oksigen</span>
+            </div>
+
+            <div class="mt-3">
+              <p class="text-xs font-bold text-peach-dark/90 uppercase tracking-wide">Blood Oxygen</p>
+              <div class="flex items-baseline gap-1 mt-0.5">
+                <span id="kpiSpo2Value" class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal tabular-nums">--</span>
+                <span class="text-sm font-bold text-warmgray">%</span>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2 border-t border-peach-dark/10 flex items-center justify-between">
+              <span id="kpiSpo2Status" class="text-xs font-extrabold text-charcoal/85">Menunggu data</span>
+              <span id="kpiSpo2Dot" class="w-2.5 h-2.5 rounded-full bg-stone-400"></span>
+            </div>
+          </div>
+
+          <!-- KPI 3: Aktivitas & Langkah (Butter Yellow) -->
+          <div class="clay-butter p-4 sm:p-5 flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#EBB562] to-[#C88E38] clay-icon-3d flex items-center justify-center text-white shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v6l4 2"/><circle cx="12" cy="12" r="9"/></svg>
+              </div>
+              <span id="kpiStepPctBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/75 text-amber-800">0% Target</span>
+            </div>
+
+            <div class="mt-3">
+              <p class="text-xs font-bold text-amber-900/80 uppercase tracking-wide">Aktivitas &amp; Langkah</p>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="kpiStepsValue" class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal tabular-nums">--</span>
+                <span class="text-xs font-bold text-warmgray">langkah</span>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2 border-t border-amber-900/10 flex items-center justify-between text-xs font-bold text-charcoal/85">
+              <span>Estimasi Kalori</span>
+              <span id="kpiCaloriesValue" class="font-extrabold text-amber-900 tabular-nums">0 kcal</span>
+            </div>
+          </div>
+
+          <!-- KPI 4: Device Power INA219 (Pastel Blue) -->
+          <div class="clay-sky p-4 sm:p-5 flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#6EA2C4] to-[#4A7D9E] clay-icon-3d flex items-center justify-center text-white shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <span id="kpiBattPctBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/75 text-sky-900">--%</span>
+            </div>
+
+            <div class="mt-3">
+              <p class="text-xs font-bold text-sky-900/80 uppercase tracking-wide">Device Power (INA219)</p>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="kpiVoltValue" class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal tabular-nums">--</span>
+                <span class="text-xs font-bold text-warmgray">V</span>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2 border-t border-sky-900/10 flex items-center justify-between text-[11px] sm:text-xs font-bold text-charcoal/85 tabular-nums">
+              <span id="kpiCurrentValue">-- mA</span>
+              <span id="kpiPowerValue" class="font-extrabold text-sky-900">-- mW</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. MIDDLE 2-COLUMN ROW (Real-time Vitals Overview & Activity Rings + AI) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+          <!-- Left (7 cols): Real-time Vitals Overview Dual-Axis Chart -->
+          <div class="xl:col-span-7 clay-card p-5 sm:p-6 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display font-extrabold text-lg text-charcoal">Real-time Vitals Overview</h3>
+                <p class="text-xs font-semibold text-warmgray">30 sampel terakhir · Heart Rate (bpm) &amp; SpO₂ (%)</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-charcoal">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#E9805A]"></span> HR
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-charcoal">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#5B8FB9]"></span> SpO₂
+                </span>
+                <span id="lastActiveBadge" class="clay-inset px-3 py-1 rounded-full text-[11px] font-bold text-warmgray">
+                  Last active: --:--:--
+                </span>
+              </div>
+            </div>
+
+            <div class="relative w-full h-64 sm:h-72">
+              <canvas id="vitalsDualChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Right (5 cols): Activity Rings & Ringkasan AI -->
+          <div class="xl:col-span-5 clay-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display font-extrabold text-lg text-charcoal">Activity Rings &amp; Ringkasan AI</h3>
+                <p class="text-xs font-semibold text-warmgray">Progres harian &amp; analisis kelelahan</p>
+              </div>
+              <span id="aiFatigueBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sage-light text-sage-dark">
+                Normal
+              </span>
+            </div>
+
+            <!-- Rings + Legend -->
+            <div class="flex flex-col sm:flex-row items-center justify-around gap-4 py-1">
+              <!-- Concentric SVG Activity Rings -->
+              <div class="relative w-44 h-44 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 180 180" class="w-full h-full -rotate-90">
+                  <!-- Outer Ring Track & Fill: Move (Steps / 10000) -->
+                  <circle cx="90" cy="90" r="76" fill="none" stroke="#F9D8C9" stroke-width="13" stroke-linecap="round" opacity="0.55"/>
+                  <circle id="ringMove" cx="90" cy="90" r="76" fill="none" stroke="#E9805A" stroke-width="13" stroke-linecap="round"
+                    stroke-dasharray="477.52" stroke-dashoffset="477.52" class="transition-all duration-500"/>
+
+                  <!-- Middle Ring Track & Fill: Exercise (Min / 25) -->
+                  <circle cx="90" cy="90" r="58" fill="none" stroke="#DCEBE3" stroke-width="13" stroke-linecap="round" opacity="0.65"/>
+                  <circle id="ringExercise" cx="90" cy="90" r="58" fill="none" stroke="#57887A" stroke-width="13" stroke-linecap="round"
+                    stroke-dasharray="364.42" stroke-dashoffset="364.42" class="transition-all duration-500"/>
+
+                  <!-- Inner Ring Track & Fill: Stand (Hours / 12) -->
+                  <circle cx="90" cy="90" r="40" fill="none" stroke="#D9E6EE" stroke-width="13" stroke-linecap="round" opacity="0.65"/>
+                  <circle id="ringStand" cx="90" cy="90" r="40" fill="none" stroke="#5B8FB9" stroke-width="13" stroke-linecap="round"
+                    stroke-dasharray="251.33" stroke-dashoffset="251.33" class="transition-all duration-500"/>
+                </svg>
+
+                <!-- Center Live HR Display -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-warmgray">Live HR</span>
+                  <span id="ringCenterHr" class="font-display font-extrabold text-xl text-charcoal tabular-nums leading-tight">--</span>
+                  <span class="text-[10px] font-bold text-peach-dark">bpm</span>
+                </div>
+              </div>
+
+              <!-- Ring Metrics Breakdown -->
+              <div class="space-y-2.5 w-full sm:w-auto flex-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="flex items-center gap-2 font-bold text-charcoal">
+                    <span class="w-3 h-3 rounded-full bg-[#E9805A]"></span> Move
+                  </span>
+                  <span id="ringMoveText" class="font-extrabold text-charcoal tabular-nums">0 / 10.000</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="flex items-center gap-2 font-bold text-charcoal">
+                    <span class="w-3 h-3 rounded-full bg-[#57887A]"></span> Exercise
+                  </span>
+                  <span id="ringExerciseText" class="font-extrabold text-charcoal tabular-nums">0 / 25 mnt</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="flex items-center gap-2 font-bold text-charcoal">
+                    <span class="w-3 h-3 rounded-full bg-[#5B8FB9]"></span> Stand
+                  </span>
+                  <span id="ringStandText" class="font-extrabold text-charcoal tabular-nums">0 / 12 jam</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Summary Lavender Card -->
+            <div class="clay-lavender p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-purple-950/75">Klasifikasi Aktivitas AI</span>
+                <span id="aiActivityLevelBadge" class="px-3 py-0.5 rounded-full bg-white/85 text-xs font-extrabold text-purple-950">Sedentary</span>
+              </div>
+              <p id="aiAdviceText" class="text-xs font-semibold text-charcoal/85 leading-relaxed">
+                Hubungkan perangkat ESP32 atau aktifkan Mode Demo untuk mulai menganalisis zona detak jantung dan tingkat kelelahan Anda.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. BOTTOM 2-COLUMN ROW (Data History Last 10 & SOS Monitor / Controls / System Log) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+          <!-- Left (6 cols): Data History - Last 10 -->
+          <div class="xl:col-span-6 clay-card p-5 sm:p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-display font-extrabold text-lg text-charcoal">Data History (Last 10)</h3>
+                <p class="text-xs font-semibold text-warmgray">10 sampel paket telemetri terbaru</p>
+              </div>
+              <button onclick="switchTab('history')" class="text-xs font-extrabold text-sage-dark hover:underline">Lihat Semua →</button>
+            </div>
+
+            <div id="last10HistoryList" class="space-y-2.5 flex-1 max-h-[370px] overflow-y-auto pr-1">
+              <div class="clay-inset rounded-2xl p-6 text-center text-xs font-semibold text-warmgray">
+                Belum ada sampel data. Klik <strong>Connect Device</strong> atau <strong>Mode Demo</strong>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right (6 cols): SOS Monitor, Export & System Log -->
+          <div class="xl:col-span-6 clay-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <!-- SOS Anomaly Monitor Box -->
+            <div class="clay-inset rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span id="sosMonitorDot" class="w-2.5 h-2.5 rounded-full bg-sage"></span>
+                  <span class="font-display font-extrabold text-sm text-charcoal">SOS Anomaly Monitor</span>
+                </div>
+                <span id="sosTimerLabel" class="text-xs font-extrabold text-warmgray tabular-nums">Aman (0 / 15 dtk)</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-white/80 overflow-hidden p-0.5 shadow-inner">
+                <div id="sosProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 to-peach transition-all duration-300"></div>
+              </div>
+              <p class="text-[11px] font-semibold text-warmgray mt-2">
+                Memicu overlay darurat otomatis jika SpO₂ &lt; 90%, HR ≥ 120 bpm, atau HR ≤ 45 bpm selama 15 detik berturut-turut.
+              </p>
+            </div>
+
+            <!-- Action Controls Row -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="btnSimulateAnomaly" onclick="triggerDemoAnomaly()" class="clay-btn-terracotta px-3.5 py-2 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span>Simulasi Anomali</span>
+              </button>
+
+              <button onclick="exportDataCSV()" class="clay-btn-cream px-3.5 py-2 rounded-2xl text-xs font-extrabold text-charcoal flex items-center gap-1.5 active:scale-95">
+                <span>Export CSV</span>
+              </button>
+
+              <button onclick="exportDataJSON()" class="clay-btn-cream px-3.5 py-2 rounded-2xl text-xs font-extrabold text-charcoal flex items-center gap-1.5 active:scale-95">
+                <span>Export JSON</span>
+              </button>
+
+              <button onclick="clearAllLocalData()" class="px-3.5 py-2 rounded-2xl bg-red-100/80 hover:bg-red-200/80 text-red-800 text-xs font-extrabold transition-all active:scale-95 ml-auto">
+                Clear Data
+              </button>
+            </div>
+
+            <!-- Monospace System Log Terminal (Max 200 lines) -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-warmgray">System Log (Maks. 200 Baris)</span>
+                <span id="logLineCounter" class="text-[11px] font-bold text-warmgray tabular-nums">0 baris</span>
+              </div>
+              <div id="systemLogTerminal" class="bg-[#262220] text-[#EAE2D8] font-mono text-[11px] leading-relaxed rounded-2xl p-3.5 h-44 overflow-y-auto shadow-inner border border-charcoal/20 space-y-1">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 2: VITALS & GRAFIK (DETAILED TELEMETRY VIEW)
+           ============================================================ -->
+      <section id="view-vitals" class="hidden space-y-5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="clay-card p-4">
+            <p class="text-xs font-bold text-warmgray">Sequence Terakhir</p>
+            <p id="diagSeq" class="font-display font-extrabold text-2xl text-charcoal mt-1 tabular-nums">--</p>
+          </div>
+          <div class="clay-card p-4">
+            <p class="text-xs font-bold text-warmgray">Uptime ESP32</p>
+            <p id="diagUptime" class="font-display font-extrabold text-2xl text-charcoal mt-1 tabular-nums">0 dtk</p>
+          </div>
+          <div class="clay-card p-4">
+            <p class="text-xs font-bold text-warmgray">Paket Hilang (Lost)</p>
+            <p id="diagLost" class="font-display font-extrabold text-2xl text-peach-dark mt-1 tabular-nums">0</p>
+          </div>
+          <div class="clay-card p-4">
+            <p class="text-xs font-bold text-warmgray">Bad CRC16</p>
+            <p id="diagBadCrc" class="font-display font-extrabold text-2xl text-red-700 mt-1 tabular-nums">0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="clay-card p-5 sm:p-6">
+            <h3 class="font-display font-extrabold text-lg text-charcoal mb-1">Grafik Daya &amp; Tegangan INA219</h3>
+            <p class="text-xs font-semibold text-warmgray mb-4">Tegangan Baterai (V) &amp; Konsumsi Daya (mW)</p>
+            <div class="relative h-64">
+              <canvas id="powerDetailChart"></canvas>
+            </div>
+          </div>
+
+          <div class="clay-card p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="font-display font-extrabold text-lg text-charcoal mb-1">Diagnostik Paket Biner 20-Byte</h3>
+              <p class="text-xs font-semibold text-warmgray mb-4">Inspeksi frame Little-Endian &amp; sinkronisasi waktu RTC ESP32</p>
+
+              <div class="clay-inset rounded-2xl p-4 space-y-2 text-xs font-mono">
+                <div class="flex justify-between"><span class="text-warmgray">Service UUID:</span><span class="font-bold text-charcoal">12345678-1234-1234-1234-1234567890ab</span></div>
+                <div class="flex justify-between"><span class="text-warmgray">Char UUID:</span><span class="font-bold text-charcoal">abcd1234-5678-90ab-cdef-1234567890ab</span></div>
+                <div class="flex justify-between"><span class="text-warmgray">Status Firmware:</span><span id="diagStatusFirmware" class="font-bold text-sage-dark">--</span></div>
+                <div class="flex justify-between"><span class="text-warmgray">Frame Hex Terakhir:</span><span id="diagRawHex" class="font-bold text-charcoal break-all">--</span></div>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <span id="lastTimeSyncLabel" class="text-xs font-bold text-warmgray">Time Sync terakhir: Belum pernah</span>
+              <button onclick="sendTimeSyncToEsp32()" class="clay-btn-sage px-4 py-2.5 rounded-2xl text-xs font-extrabold active:scale-95">
+                Kirim $TIME Sync Sekarang
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 3: RIWAYAT DATA (FULL INDEXEDDB & SUPABASE HISTORY)
+           ============================================================ -->
+      <section id="view-history" class="hidden space-y-5">
+        <div class="clay-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-display font-extrabold text-lg text-charcoal">Riwayat Pembacaan Kesehatan</h3>
+              <p class="text-xs font-semibold text-warmgray">Tersimpan otomatis di IndexedDB lokal &amp; tersinkron ke Supabase saat online</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="syncBatchToSupabase(true)" class="clay-btn-sage px-3.5 py-2 rounded-2xl text-xs font-extrabold active:scale-95">
+                Sync Cloud Sekarang
+              </button>
+              <button onclick="exportDataCSV()" class="clay-btn-cream px-3.5 py-2 rounded-2xl text-xs font-extrabold active:scale-95">
+                Export CSV
+              </button>
+              <button onclick="exportDataJSON()" class="clay-btn-cream px-3.5 py-2 rounded-2xl text-xs font-extrabold active:scale-95">
+                Export JSON
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-charcoal/10">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-sage-light/60 text-charcoal font-extrabold uppercase tracking-wider">
+                  <th class="py-3 px-3.5">Waktu</th>
+                  <th class="py-3 px-3">Seq</th>
+                  <th class="py-3 px-3">HR</th>
+                  <th class="py-3 px-3">SpO₂</th>
+                  <th class="py-3 px-3">Langkah</th>
+                  <th class="py-3 px-3">Tegangan / Arus</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3">Aktivitas AI</th>
+                </tr>
+              </thead>
+              <tbody id="fullHistoryTableBody" class="divide-y divide-charcoal/10 bg-ivory/70 tabular-nums">
+                <tr>
+                  <td colspan="8" class="py-8 text-center text-warmgray font-semibold">Belum ada rekaman riwayat.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 4: RINGKASAN AI (PHYSIOLOGICAL & FATIGUE ANALYSIS)
+           ============================================================ -->
+      <section id="view-ai" class="hidden space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="clay-lavender p-5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-purple-950/70">Batas Detak Jantung Maksimal</span>
+            <p id="aiDetailHrMax" class="font-display font-extrabold text-3xl text-charcoal mt-2 tabular-nums">193 bpm</p>
+            <p id="aiDetailAgeFormula" class="text-xs font-semibold text-charcoal/75 mt-1">Rumus Tanaka: 208 − (0.7 × 22 tahun)</p>
+          </div>
+          <div class="clay-sage p-5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sage-dark">Ambang Risiko Kelelahan</span>
+            <p id="aiDetailFatigueThreshold" class="font-display font-extrabold text-3xl text-charcoal mt-2 tabular-nums">154 bpm</p>
+            <p class="text-xs font-semibold text-charcoal/75 mt-1">80% HR_max atau SpO₂ &lt; 94% berkelanjutan</p>
+          </div>
+          <div class="clay-peach p-5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-peach-dark">Status Kebugaran Saat Ini</span>
+            <p id="aiDetailCurrentStatus" class="font-display font-extrabold text-2xl text-charcoal mt-2">Normal · Sedentary</p>
+            <p id="aiDetailStrainRatio" class="text-xs font-semibold text-charcoal/75 mt-1">Beban kardiovaskular: --% HR_max</p>
+          </div>
+        </div>
+
+        <div class="clay-card p-6">
+          <h3 class="font-display font-extrabold text-lg text-charcoal mb-2">Rekomendasi Kesehatan Personal</h3>
+          <p id="aiFullRecommendation" class="text-sm font-medium text-charcoal/85 leading-relaxed">
+            Mulai sesi pemantauan untuk mendapatkan analisis beban kardiovaskular, kecukupan oksigen darah, dan rekomendasi pemulihan berbasis usia profil Anda.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 5: PENGATURAN AKUN & SUPABASE
+           ============================================================ -->
+      <section id="view-settings" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Profile Form -->
+          <div class="clay-card p-6">
+            <h3 class="font-display font-extrabold text-lg text-charcoal mb-1">Profil Pengguna &amp; Target Harian</h3>
+            <p class="text-xs font-semibold text-warmgray mb-4">Usia digunakan langsung untuk menghitung batas HR_max AI.</p>
+
+            <form onsubmit="saveUserProfile(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-extrabold text-charcoal mb-1.5">Nama Lengkap</label>
+                <input id="profileNameInput" type="text" required placeholder="Contoh: Raka Pratama"
+                  class="w-full px-4 py-2.5 rounded-2xl clay-inset text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-sage" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-extrabold text-charcoal mb-1.5">Usia (Tahun)</label>
+                  <input id="profileAgeInput" type="number" min="5" max="120" required value="22"
+                    class="w-full px-4 py-2.5 rounded-2xl clay-inset text-sm font-semibold text-charcoal tabular-nums focus:outline-none focus:ring-2 focus:ring-sage" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold text-charcoal mb-1.5">Target Langkah Harian</label>
+                  <input id="profileTargetStepsInput" type="number" min="1000" max="50000" step="500" required value="10000"
+                    class="w-full px-4 py-2.5 rounded-2xl clay-inset text-sm font-semibold text-charcoal tabular-nums focus:outline-none focus:ring-2 focus:ring-sage" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <span id="profileSaveHint" class="text-xs font-bold text-sage-dark"></span>
+                <button type="submit" class="clay-btn-sage px-5 py-2.5 rounded-2xl text-sm font-extrabold active:scale-95">
+                  Simpan Profil
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Account & Cloud Sync Status -->
+          <div class="clay-card p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="font-display font-extrabold text-lg text-charcoal mb-1">Status Autentikasi &amp; Cloud</h3>
+              <p class="text-xs font-semibold text-warmgray mb-4">Hybrid Sync: IndexedDB Lokal + Batch Upload Supabase (10 detik)</p>
+
+              <div class="clay-inset rounded-2xl p-4 space-y-2.5 text-xs">
+                <div class="flex justify-between"><span class="text-warmgray font-semibold">Mode Akun:</span><span id="settingsAuthMode" class="font-extrabold text-charcoal">Tamu (Offline)</span></div>
+                <div class="flex justify-between"><span class="text-warmgray font-semibold">Email:</span><span id="settingsUserEmail" class="font-extrabold text-charcoal">-</span></div>
+                <div class="flex justify-between"><span class="text-warmgray font-semibold">Konfigurasi Supabase:</span><span id="settingsSupabaseConfigured" class="font-extrabold text-amber-700">Belum Diisi</span></div>
+                <div class="flex justify-between"><span class="text-warmgray font-semibold">Antrean Sync Cloud:</span><span id="settingsQueueCount" class="font-extrabold text-charcoal tabular-nums">0 paket</span></div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 mt-5">
+              <button onclick="openAuthModal('login')" class="clay-btn-terracotta px-4 py-2.5 rounded-2xl text-xs font-extrabold active:scale-95">
+                Masuk / Daftar Akun
+              </button>
+              <button id="btnLogout" onclick="logoutSupabaseUser()" class="hidden px-4 py-2.5 rounded-2xl bg-red-100 text-red-800 text-xs font-extrabold active:scale-95">
+                Keluar (Logout)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============================================================
+       MOBILE BOTTOM NAVIGATION BAR
+       ============================================================ -->
+  <nav class="lg:hidden fixed bottom-3 left-3 right-3 z-30 clay-card !rounded-[24px] px-2 py-2 flex items-center justify-around shadow-xl">
+    <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-charcoal bg-sage-light/70">
+      <span>Dashboard</span>
+    </button>
+    <button onclick="switchTab('vitals')" data-nav="vitals" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-warmgray">
+      <span>Vitals</span>
+    </button>
+    <button onclick="switchTab('history')" data-nav="history" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-warmgray">
+      <span>Riwayat</span>
+    </button>
+    <button onclick="switchTab('ai')" data-nav="ai" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-warmgray">
+      <span>AI</span>
+    </button>
+    <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-warmgray">
+      <span>Akun</span>
+    </button>
+  </nav>
+
+  <!-- ============================================================
+       AUTH MODAL (LOGIN, REGISTER & GUEST MODE)
+       ============================================================ -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/40 backdrop-blur-xs">
+    <div class="clay-card w-full max-w-md p-6 sm:p-7 relative">
+      <button onclick="closeAuthModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full clay-btn-cream flex items-center justify-center text-charcoal active:scale-95" aria-label="Tutup">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div class="mb-5">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-sage-dark">Health Monitor SRHV1.0</span>
+        <h2 class="font-display font-extrabold text-2xl text-charcoal mt-0.5">Akun &amp; Sinkronisasi Cloud</h2>
+      </div>
+
+      <!-- Tabs: Masuk / Daftar -->
+      <div class="clay-inset p-1.5 rounded-2xl grid grid-cols-2 gap-1.5 mb-5">
+        <button id="authTabLogin" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-extrabold bg-ivory text-charcoal shadow-xs transition-all">
+          Masuk (Login)
+        </button>
+        <button id="authTabRegister" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-extrabold text-warmgray transition-all">
+          Daftar Akun (Register)
+        </button>
+      </div>
+
+      <!-- Auth Feedback Alert -->
+      <div id="authMessageBox" class="hidden mb-4 p-3 rounded-2xl text-xs font-bold"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" onsubmit="handleSupabaseLogin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-extrabold text-charcoal mb-1">Email</label>
+          <input id="loginEmail" type="email" required placeholder="nama@email.com"
+            class="w-full px-4 py-2.5 rounded-2xl clay-inset text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-peach" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-charcoal mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••"
+            class="w-full px-4 py-2.5 rounded-2xl clay-inset text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-peach" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl clay-btn-terracotta font-display font-extrabold text-sm active:scale-95 mt-1">
+          Masuk ke Akun
+        </button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" onsubmit="handleSupabaseRegister(event)" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-extrabold text-charcoal mb-1">Nama Lengkap</label>
+          <input id="regName" type="text" required placeholder="Nama lengkap Anda"
+            class="w-full px-4 py-2.5 rounded-2xl clay-inset text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-sage" />
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label class="block text-xs font-extrabold text-charcoal mb-1">Email</label>
+            <input id="regEmail" type="email" required placeholder="nama@email.com"
+              class="w-full px-4 py-2.5 rounded-2xl clay-inset text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-sage" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-charcoal mb-1">Usia (thn)</label>
+            <input id="regAge" type="number" min="5" max="120" required value="22"
+              class="w-full px-4 py-2.5 rounded-2xl clay-inset text-sm font-semibold text-charcoal tabular-nums focus:outline-none focus:ring-2 focus:ring-sage" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-charcoal mb-1">Password</label>
+          <input id="regPassword" type="password" minlength="6" required placeholder="Minimal 6 karakter"
+            class="w-full px-4 py-2.5 rounded-2xl clay-inset text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-sage" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl clay-btn-sage font-display font-extrabold text-sm active:scale-95 mt-1">
+          Buat Akun &amp; Simpan Profil
+        </button>
+      </form>
+
+      <div class="relative my-5 text-center">
+        <div class="border-t border-charcoal/10"></div>
+        <span class="bg-ivory px-3 text-[11px] font-bold text-warmgray relative -top-2.5">atau tanpa akun</span>
+      </div>
+
+      <button onclick="continueAsGuest()" class="w-full py-2.5 px-4 rounded-2xl clay-btn-cream text-xs sm:text-sm font-extrabold text-charcoal active:scale-95">
+        Lanjutkan sebagai Tamu (Offline)
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FULL-SCREEN SOS EMERGENCY COUNTDOWN OVERLAY
+       ============================================================ -->
+  <div id="sosOverlay" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-[#2D1A16]/90 backdrop-blur-md">
+    <div class="clay-card max-w-lg w-full p-6 sm:p-8 text-center relative overflow-hidden border-2 border-peach">
+      <div class="relative w-28 h-28 mx-auto mb-4 flex items-center justify-center">
+        <span class="absolute inset-0 rounded-full bg-peach/30 animate-sos-ring"></span>
+        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-[#F28B66] to-[#D6532B] clay-icon-3d flex flex-col items-center justify-center text-white">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest">SOS</span>
+          <span id="sosCountdownNumber" class="font-display font-extrabold text-4xl tabular-nums leading-none">15</span>
+        </div>
+      </div>
+
+      <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal">Peringatan Darurat SOS!</h2>
+      <p id="sosReasonText" class="text-sm font-bold text-peach-dark mt-1.5">
+        Anomali vital kritis terdeteksi selama 15 detik berturut-turut.
+      </p>
+
+      <!-- Snapshot Vitals Box -->
+      <div class="clay-inset rounded-2xl p-4 my-5 grid grid-cols-3 gap-2 text-center">
+        <div>
+          <span class="text-[11px] font-bold text-warmgray block">Heart Rate</span>
+          <span id="sosSnapHr" class="font-display font-extrabold text-lg text-charcoal tabular-nums">-- bpm</span>
+        </div>
+        <div>
+          <span class="text-[11px] font-bold text-warmgray block">SpO₂</span>
+          <span id="sosSnapSpo2" class="font-display font-extrabold text-lg text-charcoal tabular-nums">-- %</span>
+        </div>
+        <div>
+          <span class="text-[11px] font-bold text-warmgray block">Baterai</span>
+          <span id="sosSnapVolt" class="font-display font-extrabold text-lg text-charcoal tabular-nums">-- V</span>
+        </div>
+      </div>
+
+      <div id="sosDispatchedNotice" class="hidden mb-4 p-3.5 rounded-2xl bg-red-100 text-red-900 text-xs font-extrabold">
+        Sinyal darurat SOS telah dikirim dan dicatat ke riwayat keamanan!
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button onclick="cancelSosEmergency()" class="py-3.5 px-5 rounded-2xl clay-btn-sage font-display font-extrabold text-sm active:scale-95">
+          Saya baik-baik saja
+        </button>
+        <button onclick="dispatchSosEmergency('manual_confirm')" class="py-3.5 px-5 rounded-2xl clay-btn-terracotta font-display font-extrabold text-sm active:scale-95">
+          Kirim sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       APPLICATION LOGIC (BLE, PARSER, INDEXEDDB, SUPABASE, AI, CHARTS)
+       ============================================================ -->
+  <script>
+    /* ============================================================================
+       1. KONFIGURASI SUPABASE & SKEMA SQL SIAP PAKAI
+       ============================================================================ */
+    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+    /*
+    ===============================================================================
+    SQL SCHEMA SUPABASE (Salin & jalankan di Supabase SQL Editor)
+    ===============================================================================
+
+    -- 1. Tabel Profil Pengguna
+    create table if not exists public.profiles (
+      id uuid primary key references auth.users(id) on delete cascade,
+      full_name text,
+      age int default 20,
+      target_steps int default 10000,
+      updated_at timestamptz default now()
+    );
+
+    -- 2. Tabel Sesi Koneksi BLE
+    create table if not exists public.ble_sessions (
+      id uuid primary key default gen_random_uuid(),
+      user_id uuid references public.profiles(id) on delete cascade,
+      device_name text,
+      started_at timestamptz default now(),
+      ended_at timestamptz,
+      total_samples int default 0,
+      lost_packets int default 0,
+      bad_crc int default 0
+    );
+
+    -- 3. Tabel Rekaman Vital Real-Time (Batch Insert)
+    create table if not exists public.vital_readings (
+      id bigint generated always as identity primary key,
+      session_id uuid references public.ble_sessions(id) on delete set null,
+      user_id uuid references public.profiles(id) on delete cascade,
+      recorded_at timestamptz not null default now(),
+      seq int,
+      uptime_s int,
+      hr_bpm int,
+      spo2_pct int,
+      steps int,
+      volt_v numeric,
+      current_ma numeric,
+      power_mw numeric,
+      device_status text,
+      ai_activity_level text,
+      fatigue_risk boolean default false
+    );
+
+    -- 4. Tabel Kejadian Darurat SOS
+    create table if not exists public.sos_events (
+      id uuid primary key default gen_random_uuid(),
+      user_id uuid references public.profiles(id) on delete cascade,
+      session_id uuid references public.ble_sessions(id) on delete set null,
+      source text,
+      reason text,
+      outcome text,
+      vitals_snapshot jsonb,
+      created_at timestamptz default now()
+    );
+
+    -- Aktifkan Row Level Security (RLS)
+    alter table public.profiles enable row level security;
+    alter table public.ble_sessions enable row level security;
+    alter table public.vital_readings enable row level security;
+    alter table public.sos_events enable row level security;
+
+    create policy "Users manage own profile" on public.profiles
+      for all using (auth.uid() = id) with check (auth.uid() = id);
+
+    create policy "Users manage own ble_sessions" on public.ble_sessions
+      for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+    create policy "Users manage own vital_readings" on public.vital_readings
+      for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+    create policy "Users manage own sos_events" on public.sos_events
+      for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+    -- Trigger otomatis membuat baris profiles saat user mendaftar
+    create or replace function public.handle_new_user()
+    returns trigger as $$
+    begin
+      insert into public.profiles (id, full_name, age, target_steps)
+      values (
+        new.id,
+        coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)),
+        coalesce((new.raw_user_meta_data->>'age')::int, 20),
+        10000
+      );
+      return new;
+    end;
+    $$ language plpgsql security definer;
+
+    drop trigger if exists on_auth_user_created on auth.users;
+    create trigger on_auth_user_created
+      after insert on auth.users
+      for each row execute procedure public.handle_new_user();
+    ===============================================================================
+    */
+
+    /* ============================================================================
+       2. KONSTANTA PROTOKOL BLE & STATUS FIRMWARE ESP32
+       ============================================================================ */
+    const BLE_SERVICE_UUID = '12345678-1234-1234-1234-1234567890ab';
+    const BLE_CHAR_UUID    = 'abcd1234-5678-90ab-cdef-1234567890ab';
+    const PACKET_MAGIC     = 0xB1;
+    const PACKET_SIZE      = 20;
+
+    const FIRMWARE_STATUS_MAP = {
+      0: 'STARTING',
+      1: 'SISTEM_SIAP',
+      2: 'REFRESH',
+      3: 'BLE_CONNECTED',
+      4: 'BLE_DISCONNECTED',
+      5: 'ERROR_MPU6500',
+      6: 'ERROR_MAX30102',
+      7: 'WARNING_BATERAI',
+      8: 'JARI_TIDAK_TERDETEKSI',
+      9: 'TEMPELKAN_JARI',
+      10: 'NORMAL_BLE',
+      11: 'NORMAL_OFFLINE'
+    };
+
+    const RECONNECT_DELAYS_MS = [1000, 2000, 4000, 8000, 16000];
+
+    /* ============================================================================
+       3. STATE APLIKASI GLOBAL
+       ============================================================================ */
+    const appState = {
+      // User & Auth
+      supabase: null,
+      isSupabaseConfigured: false,
+      user: null,
+      profile: {
+        full_name: 'Tamu',
+        age: 22,
+        target_steps: 10000
+      },
+
+      // BLE & Session
+      bleDevice: null,
+      bleServer: null,
+      bleCharacteristic: null,
+      bleState: 'Disconnected', // Disconnected | Scanning | Connecting | Connected | Reconnecting X/5
+      reconnectAttempt: 0,
+      reconnectTimer: null,
+      manualDisconnect: false,
+      timeSyncInterval: null,
+      activeSessionId: null,
+
+      // Demo Simulation
+      demoMode: false,
+      demoInterval: null,
+      demoAnomalyTicks: 0,
+      demoSimSeq: 0,
+      demoSimUptime: 120,
+      demoSimSteps: 6750,
+
+      // Telemetry Counters
+      lastSeq: null,
+      totalSamples: 0,
+      lostPackets: 0,
+      badCrc: 0,
+      exerciseSeconds: 0,
+      standSeconds: 0,
+      recentReadings: [], // In-memory buffer (up to 100 items, chart uses last 30)
+      cloudSyncQueue: [], // Pending rows for 10s batch insert
+
+      // Alerts & SOS
+      alertCooldowns: {},
+      notifications: [],
+      anomalySeconds: 0,
+      sosOverlayOpen: false,
+      sosCountdown: 15,
+      sosCountdownTimer: null,
+      sosTriggerSource: 'auto',
+      sosTriggerReason: '',
+      latestSample: null,
+
+      // System Logs
+      logs: []
+    };
+
+    let hrSparklineChart = null;
+    let vitalsDualChart = null;
+    let powerDetailChart = null;
+    let idb = null;
+
+    /* ============================================================================
+       4. SYSTEM LOGGING (MONOSPACE TERMINAL, MAX 200 BARIS)
+       ============================================================================ */
+    function addSystemLog(message, level = 'INFO') {
+      const now = new Date();
+      const ts = now.toTimeString().split(' ')[0];
+      const entry = { ts, level, message };
+      appState.logs.push(entry);
+      if (appState.logs.length > 200) {
+        appState.logs.shift();
+      }
+
+      const terminal = document.getElementById('systemLogTerminal');
+      if (terminal) {
+        const line = document.createElement('div');
+        let colorClass = 'text-[#EAE2D8]';
+        if (level === 'WARN') colorClass = 'text-amber-300';
+        if (level === 'ERR' || level === 'SOS') colorClass = 'text-rose-400 font-bold';
+        if (level === 'OK') colorClass = 'text-emerald-300';
+
+        line.className = colorClass;
+        line.textContent = `[${ts}] [${level}] ${message}`;
+        terminal.appendChild(line);
+
+        while (terminal.childNodes.length > 200) {
+          terminal.removeChild(terminal.firstChild);
+        }
+        terminal.scrollTop = terminal.scrollHeight;
+      }
+
+      const counter = document.getElementById('logLineCounter');
+      if (counter) counter.textContent = `${appState.logs.length} baris`;
+    }
+
+    /* ============================================================================
+       5. CRC16-CCITT (POLY 0x1021, INIT 0xFFFF)
+       ============================================================================ */
+    function computeCrc16Ccitt(uint8Array) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < uint8Array.length; i++) {
+        crc ^= (uint8Array[i] << 8);
+        for (let bit = 0; bit < 8; bit++) {
+          if ((crc & 0x8000) !== 0) {
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          } else {
+            crc = (crc << 1) & 0xFFFF;
+          }
+        }
+      }
+      return crc & 0xFFFF;
+    }
+
+    /* ============================================================================
+       6. INDEXEDDB LOCAL STORAGE ('esp32_monitor')
+       ============================================================================ */
+    function initIndexedDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) {
+          addSystemLog('IndexedDB tidak didukung browser ini.', 'WARN');
+          resolve(null);
+          return;
+        }
+        const request = indexedDB.open('esp32_monitor', 1);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains('readings')) {
+            const store = db.createObjectStore('readings', { keyPath: 'id', autoIncrement: true });
+            store.createIndex('recorded_at', 'recorded_at', { unique: false });
+          }
+          if (!db.objectStoreNames.contains('sos_events')) {
+            db.createObjectStore('sos_events', { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = (event) => {
+          idb = event.target.result;
+          addSystemLog('IndexedDB lokal (esp32_monitor) siap.', 'OK');
+          loadRecentReadingsFromIDB().then(() => resolve(idb));
+        };
+        request.onerror = () => {
+          addSystemLog('Gagal membuka IndexedDB lokal.', 'ERR');
+          resolve(null);
+        };
+      });
+    }
+
+    function saveReadingToIDB(reading) {
+      if (!idb) return;
+      try {
+        const tx = idb.transaction(['readings'], 'readwrite');
+        tx.objectStore('readings').add(reading);
+      } catch (e) {
+        // Ignore quota edge errors
+      }
+    }
+
+    function saveSosEventToIDB(sosRecord) {
+      if (!idb) return;
+      try {
+        const tx = idb.transaction(['sos_events'], 'readwrite');
+        tx.objectStore('sos_events').put(sosRecord);
+      } catch (e) {}
+    }
+
+    function loadRecentReadingsFromIDB() {
+      return new Promise((resolve) => {
+        if (!idb) return resolve([]);
+        const tx = idb.transaction(['readings'], 'readonly');
+        const store = tx.objectStore('readings');
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const all = req.result || [];
+          if (all.length > 0) {
+            appState.recentReadings = all.slice(-100);
+            const last = appState.recentReadings[appState.recentReadings.length - 1];
+            appState.latestSample = last;
+            updateDashboardUI(last, false);
+            addSystemLog(`Memuat ${all.length} rekaman lokal dari IndexedDB.`, 'INFO');
+          }
+          resolve(all);
+        };
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    function getAllReadingsFromIDB() {
+      return new Promise((resolve) => {
+        if (!idb) return resolve(appState.recentReadings);
+        const tx = idb.transaction(['readings'], 'readonly');
+        const req = tx.objectStore('readings').getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve(appState.recentReadings);
+      });
+    }
+
+    async function clearAllLocalData() {
+      if (!confirm('Hapus seluruh data riwayat kesehatan lokal di perangkat ini?')) return;
+      if (idb) {
+        const tx = idb.transaction(['readings', 'sos_events'], 'readwrite');
+        tx.objectStore('readings').clear();
+        tx.objectStore('sos_events').clear();
+      }
+      appState.recentReadings = [];
+      appState.cloudSyncQueue = [];
+      appState.lastSeq = null;
+      appState.totalSamples = 0;
+      appState.lostPackets = 0;
+      appState.badCrc = 0;
+      appState.exerciseSeconds = 0;
+      appState.standSeconds = 0;
+      appState.latestSample = null;
+
+      resetChartsAndUI();
+      addSystemLog('Seluruh data riwayat lokal berhasil dibersihkan.', 'WARN');
+    }
+
+    /* ============================================================================
+       7. EXPORT CSV & JSON
+       ============================================================================ */
+    async function exportDataCSV() {
+      const rows = await getAllReadingsFromIDB();
+      if (!rows.length) {
+        alert('Belum ada data untuk diekspor.');
+        return;
+      }
+      const headers = ['recorded_at', 'seq', 'uptime_s', 'hr_bpm', 'spo2_pct', 'steps', 'volt_v', 'current_ma', 'power_mw', 'device_status', 'ai_activity_level', 'fatigue_risk'];
+      const csvLines = [headers.join(',')];
+      rows.forEach((r) => {
+        csvLines.push(headers.map((h) => JSON.stringify(r[h] ?? '')).join(','));
+      });
+      downloadBlob(csvLines.join('\n'), `health-monitor-srhv1-${Date.now()}.csv`, 'text/csv;charset=utf-8;');
+      addSystemLog(`Export CSV selesai (${rows.length} baris).`, 'OK');
+    }
+
+    async function exportDataJSON() {
+      const rows = await getAllReadingsFromIDB();
+      if (!rows.length) {
+        alert('Belum ada data untuk diekspor.');
+        return;
+      }
+      downloadBlob(JSON.stringify(rows, null, 2), `health-monitor-srhv1-${Date.now()}.json`, 'application/json');
+      addSystemLog(`Export JSON selesai (${rows.length} objek).`, 'OK');
+    }
+
+    function downloadBlob(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* ============================================================================
+       8. LOGIKA AI: AKTIVITAS HARIAN & DETEKSI KELELAHAN (TANAKA HR_MAX)
+       ============================================================================ */
+    function evaluateAiHealth(hr, spo2, steps) {
+      const age = Number(appState.profile.age) || 22;
+      const hrMax = Math.round(208 - 0.7 * age);
+      const fatigueHrThreshold = Math.round(hrMax * 0.80);
+
+      // Klasifikasi tingkat aktivitas berbasis langkah harian
+      let activityLevel = 'Sedentary';
+      if (steps >= 12500) activityLevel = 'High Active';
+      else if (steps >= 10000) activityLevel = 'Active';
+      else if (steps >= 7500) activityLevel = 'Somewhat Active';
+      else if (steps >= 5000) activityLevel = 'Low Active';
+
+      // Evaluasi risiko kelelahan
+      const highCardiacStrain = hr > 0 && hr >= fatigueHrThreshold;
+      const mildHypoxia = spo2 > 0 && spo2 < 94;
+      const fatigueRisk = highCardiacStrain || mildHypoxia;
+
+      let advice = '';
+      if (spo2 > 0 && spo2 < 90) {
+        advice = 'Saturasi oksigen sangat rendah (<90%). Segera duduk tegak, tarik napas dalam secara perlahan, dan periksa posisi sensor jari.';
+      } else if (fatigueRisk) {
+        advice = `Detak jantung (${hr} bpm) mendekati batas beban (${fatigueHrThreshold} bpm untuk usia ${age} thn) atau oksigen menurun. Kurangi intensitas aktivitas dan istirahat sejenak.`;
+      } else if (activityLevel === 'Sedentary' || activityLevel === 'Low Active') {
+        advice = `Kondisi kardiovaskular stabil (HR ${hr} bpm, SpO₂ ${spo2}%). Coba lakukan jalan ringan 5–10 menit untuk meningkatkan sirkulasi dan progres cincin Move.`;
+      } else {
+        advice = `Performa kebugaran sangat baik (${activityLevel})! Detak jantung dan saturasi oksigen berada di zona optimal. Jaga hidrasi secara berkala.`;
+      }
+
+      return {
+        hrMax,
+        fatigueHrThreshold,
+        activityLevel,
+        fatigueRisk,
+        advice,
+        strainPct: hr > 0 ? Math.min(100, Math.round((hr / hrMax) * 100)) : 0
+      };
+    }
+
+    /* ============================================================================
+       9. PARSER PAKET BINER 20-BYTE LITTLE-ENDIAN & VALIDASI CRC16
+       ============================================================================ */
+    function parseBleBinaryPacket(buffer) {
+      if (!buffer || buffer.byteLength !== PACKET_SIZE) {
+        addSystemLog(`Ukuran paket tidak valid: ${buffer ? buffer.byteLength : 0} byte (harus 20 byte).`, 'WARN');
+        return null;
+      }
+
+      const bytes = new Uint8Array(buffer);
+      const view = new DataView(buffer);
+
+      // Byte 0: Magic 0xB1
+      const magic = view.getUint8(0);
+      if (magic !== PACKET_MAGIC) {
+        addSystemLog(`Header magic tidak cocok: 0x${magic.toString(16).toUpperCase()} (diharapkan 0xB1).`, 'WARN');
+        return null;
+      }
+
+      // Byte 18..19: uint16 CRC16-CCITT (Little-Endian)
+      const receivedCrc = view.getUint16(18, true);
+      const computedCrc = computeCrc16Ccitt(bytes.subarray(0, 18));
+      if (receivedCrc !== computedCrc) {
+        appState.badCrc += 1;
+        document.getElementById('diagBadCrc').textContent = appState.badCrc;
+        addSystemLog(`CRC16 gagal! Diterima 0x${receivedCrc.toString(16).toUpperCase()}, Hitung 0x${computedCrc.toString(16).toUpperCase()}.`, 'ERR');
+        return null;
+      }
+
+      // Byte 1..2: uint16 seq
+      const seq = view.getUint16(1, true);
+      if (appState.lastSeq !== null) {
+        const expectedSeq = (appState.lastSeq + 1) & 0xFFFF;
+        if (seq !== expectedSeq) {
+          const missed = (seq - expectedSeq + 65536) % 65536;
+          if (missed < 1000) {
+            appState.lostPackets += missed;
+            addSystemLog(`Paket hilang terdeteksi: ${missed} paket (seq ${appState.lastSeq} → ${seq}).`, 'WARN');
+          }
+        }
+      }
+      appState.lastSeq = seq;
+
+      // Byte 3..6: uint32 uptime (detik)
+      const uptime_s = view.getUint32(3, true);
+
+      // Byte 7: uint8 HR
+      const hr_bpm = view.getUint8(7);
+
+      // Byte 8: uint8 SpO2
+      const spo2_pct = view.getUint8(8);
+
+      // Byte 9..12: uint32 steps
+      const steps = view.getUint32(9, true);
+
+      // Byte 13..14: uint16 volt (mV / 1000)
+      const volt_mv = view.getUint16(13, true);
+      const volt_v = Number((volt_mv / 1000).toFixed(3));
+
+      // Byte 15..16: uint16 current (0.1 mA / 10)
+      const curr_raw = view.getUint16(15, true);
+      const current_ma = Number((curr_raw / 10).toFixed(1));
+      const power_mw = Number((volt_v * current_ma).toFixed(1));
+
+      // Byte 17: uint8 status
+      const status_code = view.getUint8(17);
+      const device_status = FIRMWARE_STATUS_MAP[status_code] || `UNKNOWN_0x${status_code.toString(16).toUpperCase()}`;
+
+      // AI Classification
+      const ai = evaluateAiHealth(hr_bpm, spo2_pct, steps);
+
+      // Hex string untuk panel diagnostik
+      const hexFrame = Array.from(bytes).map((b) => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+
+      const sample = {
+        recorded_at: new Date().toISOString(),
+        seq,
+        uptime_s,
+        hr_bpm,
+        spo2_pct,
+        steps,
+        volt_v,
+        current_ma,
+        power_mw,
+        device_status,
+        ai_activity_level: ai.activityLevel,
+        fatigue_risk: ai.fatigueRisk,
+        _ai: ai,
+        _hex: hexFrame
+      };
+
+      processIncomingSample(sample);
+      return sample;
+    }
+
+    function processIncomingSample(sample) {
+      appState.totalSamples += 1;
+      appState.latestSample = sample;
+
+      // Estimasi waktu olahraga & berdiri dari cadence / HR
+      if (sample.hr_bpm >= 100 || sample.device_status === 'NORMAL_BLE') {
+        appState.exerciseSeconds += 1;
+      }
+      if (sample.steps > 0) {
+        appState.standSeconds = Math.max(appState.standSeconds + 1, Math.min(12 * 3600, Math.floor(sample.steps / 400) * 3600));
+      }
+
+      appState.recentReadings.push(sample);
+      if (appState.recentReadings.length > 100) {
+        appState.recentReadings.shift();
+      }
+
+      // Simpan ke IndexedDB lokal secara instan
+      const dbRecord = {
+        session_id: appState.activeSessionId,
+        user_id: appState.user ? appState.user.id : null,
+        recorded_at: sample.recorded_at,
+        seq: sample.seq,
+        uptime_s: sample.uptime_s,
+        hr_bpm: sample.hr_bpm,
+        spo2_pct: sample.spo2_pct,
+        steps: sample.steps,
+        volt_v: sample.volt_v,
+        current_ma: sample.current_ma,
+        power_mw: sample.power_mw,
+        device_status: sample.device_status,
+        ai_activity_level: sample.ai_activity_level,
+        fatigue_risk: sample.fatigue_risk
+      };
+      saveReadingToIDB(dbRecord);
+
+      // Masukkan ke antrean batch Supabase jika login
+      if (appState.user && appState.isSupabaseConfigured) {
+        appState.cloudSyncQueue.push(dbRecord);
+        updateSyncQueueBadge();
+      }
+
+      // Evaluasi Alert & SOS 15 detik
+      evaluateVitalsAlertsAndSos(sample);
+
+      // Perbarui antarmuka
+      updateDashboardUI(sample, true);
+    }
+
+    /* ============================================================================
+       10. ALERT BANNER (COOLDOWN 30 DETIK) & SOS OTOMATIS (15 DETIK)
+       ============================================================================ */
+    function evaluateVitalsAlertsAndSos(sample) {
+      const now = Date.now();
+      const { hr_bpm, spo2_pct, volt_v } = sample;
+
+      // 1. Peringatan Banner dengan Cooldown 30 detik per kategori
+      if (hr_bpm > 0 && (hr_bpm >= 120 || hr_bpm <= 45)) {
+        triggerRateLimitedAlert(
+          'hr',
+          hr_bpm >= 120 ? `Takikardia: HR Tinggi (${hr_bpm} bpm)` : `Bradikardia: HR Rendah (${hr_bpm} bpm)`,
+          `Detak jantung berada di luar rentang normal (46–119 bpm).`,
+          now
+        );
+      }
+
+      if (spo2_pct > 0 && spo2_pct < 95) {
+        triggerRateLimitedAlert(
+          'spo2',
+          spo2_pct < 90 ? `Hipoksia Kritis: SpO₂ ${spo2_pct}%` : `Saturasi Oksigen Rendah: SpO₂ ${spo2_pct}%`,
+          `Kadar oksigen darah di bawah ambang ideal (95–100%).`,
+          now
+        );
+      }
+
+      if (volt_v > 0 && volt_v <= 3.50) {
+        triggerRateLimitedAlert(
+          'battery',
+          `Baterai Wearable Lemah (${volt_v.toFixed(2)} V)`,
+          `Segera isi daya perangkat ESP32 Anda (≤ 3.50 V).`,
+          now
+        );
+      }
+
+      // 2. Deteksi Anomali Kritis SOS 15 Detik Berturut-turut
+      const isCritical =
+        (spo2_pct > 0 && spo2_pct < 90) ||
+        (hr_bpm >= 120) ||
+        (hr_bpm > 0 && hr_bpm <= 45);
+
+      if (isCritical) {
+        appState.anomalySeconds += 1;
+        const pct = Math.min(100, (appState.anomalySeconds / 15) * 100);
+        document.getElementById('sosProgressBar').style.width = `${pct}%`;
+        document.getElementById('sosTimerLabel').textContent = `Anomali (${appState.anomalySeconds} / 15 dtk)`;
+        document.getElementById('sosTimerLabel').className = 'text-xs font-extrabold text-peach-dark tabular-nums';
+        document.getElementById('sosMonitorDot').className = 'w-2.5 h-2.5 rounded-full bg-peach animate-ping';
+
+        if (appState.anomalySeconds >= 15 && !appState.sosOverlayOpen) {
+          const reason = spo2_pct > 0 && spo2_pct < 90
+            ? `SpO₂ kritis (${spo2_pct}%) bertahan selama 15 detik.`
+            : `Detak jantung kritis (${hr_bpm} bpm) bertahan selama 15 detik.`;
+          openSosOverlay('auto_anomaly_15s', reason);
+        }
+      } else {
+        if (appState.anomalySeconds > 0) {
+          appState.anomalySeconds = 0;
+          document.getElementById('sosProgressBar').style.width = '0%';
+          document.getElementById('sosTimerLabel').textContent = 'Aman (0 / 15 dtk)';
+          document.getElementById('sosTimerLabel').className = 'text-xs font-extrabold text-warmgray tabular-nums';
+          document.getElementById('sosMonitorDot').className = 'w-2.5 h-2.5 rounded-full bg-sage';
+        }
+      }
+    }
+
+    function triggerRateLimitedAlert(key, title, desc, nowMs) {
+      const lastTime = appState.alertCooldowns[key] || 0;
+      if (nowMs - lastTime < 30000) return; // Cooldown 30 detik
+      appState.alertCooldowns[key] = nowMs;
+
+      // Tampilkan banner peringatan atas
+      const banner = document.getElementById('liveAlertBanner');
+      document.getElementById('liveAlertTitle').textContent = title;
+      document.getElementById('liveAlertDesc').textContent = desc;
+      banner.classList.remove('hidden');
+
+      // Tambahkan ke daftar notifikasi lonceng
+      const timeStr = new Date().toTimeString().split(' ')[0];
+      appState.notifications.unshift({ timeStr, title, desc });
+      if (appState.notifications.length > 25) appState.notifications.pop();
+
+      renderAlertNotifications();
+      addSystemLog(`ALERT: ${title} — ${desc}`, 'WARN');
+    }
+
+    function dismissAlertBanner() {
+      document.getElementById('liveAlertBanner').classList.add('hidden');
+    }
+
+    function renderAlertNotifications() {
+      const badge = document.getElementById('alertBadgeCount');
+      const list = document.getElementById('alertNotificationList');
+      if (appState.notifications.length > 0) {
+        badge.textContent = appState.notifications.length;
+        badge.classList.remove('hidden');
+        list.innerHTML = appState.notifications.map((n) => `
+          <div class="p-2.5 rounded-xl bg-peach-light/45 border border-peach/20">
+            <div class="flex justify-between items-center mb-0.5">
+              <span class="font-extrabold text-charcoal">${escapeHtml(n.title)}</span>
+              <span class="text-[10px] font-bold text-warmgray">${n.timeStr}</span>
+            </div>
+            <p class="text-charcoal/80">${escapeHtml(n.desc)}</p>
+          </div>
+        `).join('');
+      } else {
+        badge.classList.add('hidden');
+        list.innerHTML = '<p class="text-warmgray text-center py-4">Belum ada peringatan vital tercatat.</p>';
+      }
+    }
+
+    function toggleAlertPopover() {
+      document.getElementById('alertPopover').classList.toggle('hidden');
+    }
+
+    function clearAlertNotifications() {
+      appState.notifications = [];
+      renderAlertNotifications();
+    }
+
+    /* ============================================================================
+       11. SOS OVERLAY LAYAR PENUH (15 DETIK HITUNG MUNDUR)
+       ============================================================================ */
+    function triggerManualSOS() {
+      openSosOverlay('manual_button', 'Pemicu SOS manual diaktifkan oleh pengguna.');
+    }
+
+    function openSosOverlay(source, reason) {
+      appState.sosOverlayOpen = true;
+      appState.sosTriggerSource = source;
+      appState.sosTriggerReason = reason;
+      appState.sosCountdown = 15;
+
+      const s = appState.latestSample || { hr_bpm: '--', spo2_pct: '--', volt_v: '--' };
+      document.getElementById('sosReasonText').textContent = reason;
+      document.getElementById('sosSnapHr').textContent = `${s.hr_bpm} bpm`;
+      document.getElementById('sosSnapSpo2').textContent = `${s.spo2_pct} %`;
+      document.getElementById('sosSnapVolt').textContent = `${s.volt_v} V`;
+      document.getElementById('sosCountdownNumber').textContent = '15';
+      document.getElementById('sosDispatchedNotice').classList.add('hidden');
+
+      const overlay = document.getElementById('sosOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      addSystemLog(`SOS OVERLAY AKTIF (${source}): ${reason}`, 'SOS');
+
+      clearInterval(appState.sosCountdownTimer);
+      appState.sosCountdownTimer = setInterval(() => {
+        appState.sosCountdown -= 1;
+        document.getElementById('sosCountdownNumber').textContent = Math.max(0, appState.sosCountdown);
+        playSoftBeep();
+
+        if (appState.sosCountdown <= 0) {
+          clearInterval(appState.sosCountdownTimer);
+          dispatchSosEmergency('auto_timeout_15s');
+        }
+      }, 1000);
+    }
+
+    async function cancelSosEmergency() {
+      clearInterval(appState.sosCountdownTimer);
+      appState.sosOverlayOpen = false;
+      appState.anomalySeconds = 0;
+      appState.demoAnomalyTicks = 0;
+
+      document.getElementById('sosProgressBar').style.width = '0%';
+      document.getElementById('sosTimerLabel').textContent = 'Aman (0 / 15 dtk)';
+      document.getElementById('sosMonitorDot').className = 'w-2.5 h-2.5 rounded-full bg-sage';
+
+      const overlay = document.getElementById('sosOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+
+      addSystemLog('SOS dibatalkan oleh pengguna ("Saya baik-baik saja").', 'OK');
+      await recordSosOutcome('cancelled_by_user');
+    }
+
+    async function dispatchSosEmergency(outcomeType) {
+      clearInterval(appState.sosCountdownTimer);
+      document.getElementById('sosCountdownNumber').textContent = '0';
+      document.getElementById('sosDispatchedNotice').classList.remove('hidden');
+
+      addSystemLog(`SINYAL DARURAT SOS DIKIRIM (${outcomeType})!`, 'SOS');
+      await recordSosOutcome(outcomeType);
+    }
+
+    async function recordSosOutcome(outcome) {
+      const snapshot = appState.latestSample
+        ? {
+            hr_bpm: appState.latestSample.hr_bpm,
+            spo2_pct: appState.latestSample.spo2_pct,
+            steps: appState.latestSample.steps,
+            volt_v: appState.latestSample.volt_v,
+            device_status: appState.latestSample.device_status
+          }
+        : {};
+
+      const eventRecord = {
+        id: crypto.randomUUID ? crypto.randomUUID() : `sos-${Date.now()}`,
+        user_id: appState.user ? appState.user.id : null,
+        session_id: appState.activeSessionId,
+        source: appState.sosTriggerSource,
+        reason: appState.sosTriggerReason,
+        outcome,
+        vitals_snapshot: snapshot,
+        created_at: new Date().toISOString()
+      };
+
+      saveSosEventToIDB(eventRecord);
+
+      if (appState.user && appState.isSupabaseConfigured && appState.supabase && navigator.onLine) {
+        try {
+          const { error } = await appState.supabase.from('sos_events').insert([eventRecord]);
+          if (!error) {
+            addSystemLog('Event SOS tersimpan ke tabel sos_events Supabase.', 'OK');
+          }
+        } catch (err) {
+          addSystemLog(`Gagal mengirim event SOS ke Supabase: ${err.message}`, 'WARN');
+        }
+      }
+    }
+
+    function playSoftBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 740;
+        gain.gain.value = 0.05;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } catch (e) {}
+    }
+
+    /* ============================================================================
+       12. WEB BLUETOOTH (BLE) & TIME SYNC KE ESP32 + AUTO-RECONNECT
+       ============================================================================ */
+    function setBleStatus(stateLabel) {
+      appState.bleState = stateLabel;
+      const textEl = document.getElementById('bleStatusText');
+      const dotEl = document.getElementById('bleStatusDot');
+      const sidebarBadge = document.getElementById('sidebarBleBadge');
+      const btnText = document.getElementById('btnConnectBleText');
+
+      textEl.textContent = stateLabel;
+      sidebarBadge.textContent = stateLabel;
+
+      if (stateLabel === 'Connected') {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]';
+        btnText.textContent = 'Disconnect';
+      } else if (stateLabel === 'Scanning' || stateLabel === 'Connecting' || stateLabel.startsWith('Reconnecting')) {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping';
+        btnText.textContent = 'Connecting...';
+      } else {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-stone-400';
+        btnText.textContent = 'Connect Device';
+      }
+    }
+
+    async function toggleBleConnection() {
+      if (appState.bleState === 'Connected' || appState.bleState.startsWith('Reconnecting')) {
+        appState.manualDisconnect = true;
+        clearTimeout(appState.reconnectTimer);
+        clearInterval(appState.timeSyncInterval);
+        if (appState.bleDevice && appState.bleDevice.gatt && appState.bleDevice.gatt.connected) {
+          appState.bleDevice.gatt.disconnect();
+        }
+        await finalizeBleSession();
+        setBleStatus('Disconnected');
+        addSystemLog('Koneksi BLE diputuskan secara manual oleh pengguna.', 'INFO');
+        return;
+      }
+
+      if (!navigator.bluetooth) {
+        alert('Browser Anda tidak mendukung Web Bluetooth API. Gunakan Google Chrome / Microsoft Edge melalui HTTPS atau localhost, atau gunakan Mode Demo.');
+        addSystemLog('Web Bluetooth API tidak tersedia di browser ini.', 'ERR');
+        return;
+      }
+
+      // Matikan mode demo bila aktif
+      if (appState.demoMode) {
+        stopDemoMode();
+      }
+
+      try {
+        appState.manualDisconnect = false;
+        setBleStatus('Scanning');
+        addSystemLog(`Memindai perangkat BLE dengan Service UUID ${BLE_SERVICE_UUID}...`, 'INFO');
+
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ services: [BLE_SERVICE_UUID] }],
+          optionalServices: [BLE_SERVICE_UUID]
+        });
+
+        appState.bleDevice = device;
+        device.removeEventListener('gattserverdisconnected', handleBleDisconnected);
+        device.addEventListener('gattserverdisconnected', handleBleDisconnected);
+
+        await connectToGattServer();
+      } catch (err) {
+        setBleStatus('Disconnected');
+        addSystemLog(`Pemindaian BLE dibatalkan/gagal: ${err.message}`, 'WARN');
+      }
+    }
+
+    async function connectToGattServer() {
+      if (!appState.bleDevice) return;
+      try {
+        setBleStatus(appState.reconnectAttempt > 0 ? `Reconnecting ${appState.reconnectAttempt}/5` : 'Connecting');
+        addSystemLog(`Menghubungkan ke GATT server (${appState.bleDevice.name || 'ESP32 Wearable'})...`, 'INFO');
+
+        const server = await appState.bleDevice.gatt.connect();
+        appState.bleServer = server;
+
+        const service = await server.getPrimaryService(BLE_SERVICE_UUID);
+        const characteristic = await service.getCharacteristic(BLE_CHAR_UUID);
+        appState.bleCharacteristic = characteristic;
+
+        await characteristic.startNotifications();
+        characteristic.removeEventListener('characteristicvaluechanged', handleCharacteristicNotification);
+        characteristic.addEventListener('characteristicvaluechanged', handleCharacteristicNotification);
+
+        appState.reconnectAttempt = 0;
+        setBleStatus('Connected');
+        addSystemLog(`Terhubung ke ${appState.bleDevice.name || 'ESP32'}! Notifikasi paket 20-byte aktif.`, 'OK');
+
+        // Buat sesi baru di Supabase jika login
+        await startBleSession(appState.bleDevice.name || 'ESP32-Wearable');
+
+        // Kirim Time Sync segera & setiap 10 menit
+        await sendTimeSyncToEsp32();
+        clearInterval(appState.timeSyncInterval);
+        appState.timeSyncInterval = setInterval(sendTimeSyncToEsp32, 10 * 60 * 1000);
+      } catch (err) {
+        addSystemLog(`Gagal terhubung ke GATT: ${err.message}`, 'ERR');
+        scheduleAutoReconnect();
+      }
+    }
+
+    function handleCharacteristicNotification(event) {
+      const dataView = event.target.value;
+      parseBleBinaryPacket(dataView.buffer);
+    }
+
+    function handleBleDisconnected() {
+      clearInterval(appState.timeSyncInterval);
+      if (appState.manualDisconnect) {
+        setBleStatus('Disconnected');
+        return;
+      }
+      addSystemLog('Koneksi BLE terputus tiba-tiba! Memulai Auto-Reconnect...', 'WARN');
+      scheduleAutoReconnect();
+    }
+
+    function scheduleAutoReconnect() {
+      if (appState.manualDisconnect || !appState.bleDevice) {
+        setBleStatus('Disconnected');
+        return;
+      }
+      if (appState.reconnectAttempt >= RECONNECT_DELAYS_MS.length) {
+        setBleStatus('Disconnected');
+        addSystemLog('Auto-Reconnect gagal setelah 5 kali percobaan.', 'ERR');
+        finalizeBleSession();
+        return;
+      }
+
+      const delay = RECONNECT_DELAYS_MS[appState.reconnectAttempt];
+      appState.reconnectAttempt += 1;
+      setBleStatus(`Reconnecting ${appState.reconnectAttempt}/5`);
+      addSystemLog(`Mencoba hubung ulang (${appState.reconnectAttempt}/5) dalam ${delay / 1000} detik...`, 'WARN');
+
+      clearTimeout(appState.reconnectTimer);
+      appState.reconnectTimer = setTimeout(() => {
+        connectToGattServer();
+      }, delay);
+    }
+
+    async function sendTimeSyncToEsp32() {
+      const epochSec = Math.floor(Date.now() / 1000);
+      const tzOffsetMin = -new Date().getTimezoneOffset(); // +420 untuk WIB (UTC+7)
+      const payload = `TIME,${epochSec},${tzOffsetMin}`;
+      const encoder = new TextEncoder();
+      const crc = computeCrc16Ccitt(encoder.encode(payload));
+      const crcHex = crc.toString(16).toUpperCase().padStart(4, '0');
+      const command = `$${payload}*${crcHex}\n`;
+
+      document.getElementById('lastTimeSyncLabel').textContent =
+        `Time Sync terakhir: ${new Date().toTimeString().split(' ')[0]} (${command.trim()})`;
+
+      if (!appState.bleCharacteristic) {
+        addSystemLog(`Simulasi Time Sync: ${command.trim()}`, 'INFO');
+        return;
+      }
+
+      try {
+        const bytes = encoder.encode(command);
+        if (appState.bleCharacteristic.writeValueWithoutResponse) {
+          await appState.bleCharacteristic.writeValueWithoutResponse(bytes);
+        } else {
+          await appState.bleCharacteristic.writeValue(bytes);
+        }
+        addSystemLog(`Time Sync terkirim ke ESP32: ${command.trim()}`, 'OK');
+      } catch (err) {
+        addSystemLog(`Gagal mengirim Time Sync: ${err.message}`, 'WARN');
+      }
+    }
+
+    /* ============================================================================
+       13. MODE DEMO (SIMULASI PAKET BINER 20-BYTE ASLI)
+       ============================================================================ */
+    function toggleDemoMode() {
+      if (appState.demoMode) {
+        stopDemoMode();
+      } else {
+        startDemoMode();
+      }
+    }
+
+    function startDemoMode() {
+      if (appState.bleState === 'Connected') {
+        toggleBleConnection();
+      }
+      appState.demoMode = true;
+      appState.demoAnomalyTicks = 0;
+
+      const btn = document.getElementById('btnDemoMode');
+      const btnText = document.getElementById('btnDemoModeText');
+      btnText.textContent = 'Hentikan Demo';
+      btn.classList.remove('clay-btn-sage');
+      btn.classList.add('clay-btn-terracotta');
+
+      setBleStatus('Connected');
+      document.getElementById('bleStatusText').textContent = 'Demo Active';
+      addSystemLog('Mode Demo aktif — menyuntikkan paket biner 20-byte setiap 1 detik.', 'OK');
+
+      // Kirim paket pertama seketika
+      emitSimulatedBinaryPacket();
+      appState.demoInterval = setInterval(emitSimulatedBinaryPacket, 1000);
+    }
+
+    function stopDemoMode() {
+      appState.demoMode = false;
+      appState.demoAnomalyTicks = 0;
+      clearInterval(appState.demoInterval);
+
+      const btn = document.getElementById('btnDemoMode');
+      const btnText = document.getElementById('btnDemoModeText');
+      btnText.textContent = 'Mode Demo';
+      btn.classList.remove('clay-btn-terracotta');
+      btn.classList.add('clay-btn-sage');
+
+      setBleStatus('Disconnected');
+      addSystemLog('Mode Demo dihentikan.', 'INFO');
+    }
+
+    function triggerDemoAnomaly() {
+      if (!appState.demoMode) {
+        startDemoMode();
+      }
+      appState.demoAnomalyTicks = 17; // Cukup untuk memicu SOS 15 detik berturut-turut
+      addSystemLog('Simulasi Anomali Kritis diaktifkan (HR tinggi & SpO₂ turun selama 17 detik)...', 'WARN');
+    }
+
+    function emitSimulatedBinaryPacket() {
+      const buffer = new ArrayBuffer(20);
+      const view = new DataView(buffer);
+      const bytes = new Uint8Array(buffer);
+
+      appState.demoSimSeq = (appState.demoSimSeq + 1) & 0xFFFF;
+      appState.demoSimUptime += 1;
+
+      let hr, spo2, voltMv, currentTenthsMa, statusCode;
+
+      if (appState.demoAnomalyTicks > 0) {
+        appState.demoAnomalyTicks -= 1;
+        hr = 136 + Math.floor(Math.random() * 10); // >= 120 bpm kritis
+        spo2 = 87 + Math.floor(Math.random() * 2); // < 90% kritis
+        voltMv = 3680;
+        currentTenthsMa = 540; // 54.0 mA
+        statusCode = 10; // NORMAL_BLE
+      } else {
+        const wave = Math.sin(appState.demoSimUptime / 6);
+        hr = Math.round(74 + wave * 8 + (Math.random() * 4 - 2));
+        spo2 = Math.min(100, Math.max(96, Math.round(98 + (Math.random() * 2 - 0.7))));
+        appState.demoSimSteps += Math.random() > 0.35 ? Math.floor(Math.random() * 3 + 1) : 0;
+        voltMv = Math.max(3450, Math.round(4080 - (appState.demoSimUptime % 600) * 0.4));
+        currentTenthsMa = Math.round(385 + Math.random() * 35); // ~38.5 - 42.0 mA
+        statusCode = 10; // NORMAL_BLE
+      }
+
+      view.setUint8(0, PACKET_MAGIC);
+      view.setUint16(1, appState.demoSimSeq, true);
+      view.setUint32(3, appState.demoSimUptime, true);
+      view.setUint8(7, hr);
+      view.setUint8(8, spo2);
+      view.setUint32(9, appState.demoSimSteps, true);
+      view.setUint16(13, voltMv, true);
+      view.setUint16(15, currentTenthsMa, true);
+      view.setUint8(17, statusCode);
+
+      const crc = computeCrc16Ccitt(bytes.subarray(0, 18));
+      view.setUint16(18, crc, true);
+
+      parseBleBinaryPacket(buffer);
+    }
+
+    /* ============================================================================
+       14. SUPABASE AUTH, PROFIL & BATCH SYNC (10 DETIK)
+       ============================================================================ */
+    async function initSupabaseIntegration() {
+      const isPlaceholder =
+        !SUPABASE_URL ||
+        SUPABASE_URL.includes('YOUR_PROJECT_ID') ||
+        !SUPABASE_ANON_KEY ||
+        SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+
+      if (isPlaceholder || !window.supabase) {
+        appState.isSupabaseConfigured = false;
+        document.getElementById('settingsSupabaseConfigured').textContent = 'Placeholder (Mode Lokal)';
+        addSystemLog('Supabase menggunakan placeholder — berjalan dalam Mode Tamu / IndexedDB lokal.', 'INFO');
+        loadGuestProfileFromStorage();
+        return;
+      }
+
+      try {
+        appState.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        appState.isSupabaseConfigured = true;
+        document.getElementById('settingsSupabaseConfigured').textContent = 'Terhubung & Aktif';
+        document.getElementById('settingsSupabaseConfigured').className = 'font-extrabold text-sage-dark';
+
+        const { data } = await appState.supabase.auth.getSession();
+        if (data && data.session && data.session.user) {
+          await onUserAuthenticated(data.session.user);
+        } else {
+          loadGuestProfileFromStorage();
+          openAuthModal('login');
+        }
+
+        appState.supabase.auth.onAuthStateChange(async (_event, session) => {
+          if (session && session.user) {
+            await onUserAuthenticated(session.user);
+          }
+        });
+      } catch (err) {
+        addSystemLog(`Inisialisasi Supabase gagal: ${err.message}`, 'WARN');
+        loadGuestProfileFromStorage();
+      }
+
+      // Worker Batch Insert ke Supabase setiap 10 detik
+      setInterval(() => syncBatchToSupabase(false), 10000);
+    }
+
+    function loadGuestProfileFromStorage() {
+      try {
+        const saved = localStorage.getItem('srhv1_guest_profile');
+        if (saved) {
+          appState.profile = { ...appState.profile, ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+      applyProfileToUI();
+    }
+
+    async function onUserAuthenticated(user) {
+      appState.user = user;
+      closeAuthModal();
+
+      // Muat profil dari tabel profiles
+      try {
+        const { data: prof } = await appState.supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single();
+
+        if (prof) {
+          appState.profile = {
+            full_name: prof.full_name || user.user_metadata?.full_name || user.email.split('@')[0],
+            age: prof.age || user.user_metadata?.age || 22,
+            target_steps: prof.target_steps || 10000
+          };
+        } else {
+          appState.profile.full_name = user.user_metadata?.full_name || user.email.split('@')[0];
+          appState.profile.age = Number(user.user_metadata?.age) || 22;
+        }
+      } catch (e) {
+        appState.profile.full_name = user.user_metadata?.full_name || user.email.split('@')[0];
+      }
+
+      applyProfileToUI();
+      addSystemLog(`Berhasil masuk sebagai ${appState.profile.full_name} (${user.email}).`, 'OK');
+
+      // Muat riwayat terakhir dari Supabase jika lokal kosong
+      if (appState.recentReadings.length === 0) {
+        const { data: cloudRows } = await appState.supabase
+          .from('vital_readings')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('recorded_at', { ascending: false })
+          .limit(30);
+
+        if (cloudRows && cloudRows.length > 0) {
+          const ordered = cloudRows.reverse();
+          appState.recentReadings = ordered;
+          const last = ordered[ordered.length - 1];
+          appState.latestSample = last;
+          updateDashboardUI(last, false);
+          addSystemLog(`Memuat ${ordered.length} sampel riwayat terakhir dari Supabase.`, 'OK');
+        }
+      }
+    }
+
+    async function handleSupabaseLogin(event) {
+      event.preventDefault();
+      if (!appState.isSupabaseConfigured) {
+        showAuthMessage('Konfigurasi SUPABASE_URL & SUPABASE_ANON_KEY belum diisi di kode. Gunakan "Lanjutkan sebagai Tamu" untuk mode lokal.', 'warn');
+        return;
+      }
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      const { data, error } = await appState.supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        showAuthMessage(`Gagal masuk: ${error.message}`, 'err');
+        return;
+      }
+      if (data.user) {
+        await onUserAuthenticated(data.user);
+      }
+    }
+
+    async function handleSupabaseRegister(event) {
+      event.preventDefault();
+      const fullName = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const age = parseInt(document.getElementById('regAge').value, 10) || 22;
+      const password = document.getElementById('regPassword').value;
+
+      if (!appState.isSupabaseConfigured) {
+        // Simpan profil lokal tetap berjalan meski tanpa Supabase
+        appState.profile = { full_name: fullName, age, target_steps: 10000 };
+        localStorage.setItem('srhv1_guest_profile', JSON.stringify(appState.profile));
+        applyProfileToUI();
+        closeAuthModal();
+        addSystemLog(`Profil lokal dibuat untuk ${fullName} (Usia ${age} thn).`, 'OK');
+        return;
+      }
+
+      const { data, error } = await appState.supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName, age }
+        }
+      });
+
+      if (error) {
+        showAuthMessage(`Gagal mendaftar: ${error.message}`, 'err');
+        return;
+      }
+
+      if (data.user) {
+        await appState.supabase.from('profiles').upsert({
+          id: data.user.id,
+          full_name: fullName,
+          age,
+          target_steps: 10000,
+          updated_at: new Date().toISOString()
+        });
+        showAuthMessage('Registrasi berhasil! Mengalihkan ke dashboard...', 'ok');
+        if (data.session) {
+          await onUserAuthenticated(data.user);
+        }
+      }
+    }
+
+    function continueAsGuest() {
+      closeAuthModal();
+      applyProfileToUI();
+      addSystemLog('Melanjutkan dalam Mode Tamu (penyimpanan lokal IndexedDB aktif).', 'INFO');
+    }
+
+    async function logoutSupabaseUser() {
+      if (appState.supabase && appState.user) {
+        await syncBatchToSupabase(true);
+        await appState.supabase.auth.signOut();
+      }
+      appState.user = null;
+      appState.profile = { full_name: 'Tamu', age: 22, target_steps: 10000 };
+      applyProfileToUI();
+      addSystemLog('Pengguna telah keluar (Logout). Beralih ke Mode Tamu.', 'INFO');
+    }
+
+    async function saveUserProfile(event) {
+      event.preventDefault();
+      const full_name = document.getElementById('profileNameInput').value.trim() || 'Tamu';
+      const age = Math.min(120, Math.max(5, parseInt(document.getElementById('profileAgeInput').value, 10) || 22));
+      const target_steps = Math.max(1000, parseInt(document.getElementById('profileTargetStepsInput').value, 10) || 10000);
+
+      appState.profile = { full_name, age, target_steps };
+      localStorage.setItem('srhv1_guest_profile', JSON.stringify(appState.profile));
+      applyProfileToUI();
+
+      if (appState.user && appState.isSupabaseConfigured && appState.supabase) {
+        const { error } = await appState.supabase.from('profiles').upsert({
+          id: appState.user.id,
+          full_name,
+          age,
+          target_steps,
+          updated_at: new Date().toISOString()
+        });
+        if (!error) {
+          addSystemLog(`Profil diperbarui ke Supabase (Usia ${age} thn, Target ${target_steps} langkah).`, 'OK');
+        }
+      } else {
+        addSystemLog(`Profil lokal diperbarui (Usia ${age} thn, Target ${target_steps} langkah).`, 'OK');
+      }
+
+      const hint = document.getElementById('profileSaveHint');
+      hint.textContent = 'Profil berhasil disimpan!';
+      setTimeout(() => { hint.textContent = ''; }, 3000);
+
+      if (appState.latestSample) {
+        updateDashboardUI(appState.latestSample, false);
+      }
+    }
+
+    async function startBleSession(deviceName) {
+      if (!appState.user || !appState.isSupabaseConfigured || !appState.supabase || !navigator.onLine) return;
+      try {
+        const { data, error } = await appState.supabase
+          .from('ble_sessions')
+          .insert([{
+            user_id: appState.user.id,
+            device_name: deviceName,
+            started_at: new Date().toISOString()
+          }])
+          .select()
+          .single();
+
+        if (!error && data) {
+          appState.activeSessionId = data.id;
+          addSystemLog(`Sesi cloud Supabase dimulai (${deviceName}).`, 'OK');
+        }
+      } catch (e) {}
+    }
+
+    async function finalizeBleSession() {
+      await syncBatchToSupabase(true);
+      if (!appState.activeSessionId || !appState.supabase || !navigator.onLine) return;
+      try {
+        await appState.supabase
+          .from('ble_sessions')
+          .update({
+            ended_at: new Date().toISOString(),
+            total_samples: appState.totalSamples,
+            lost_packets: appState.lostPackets,
+            bad_crc: appState.badCrc
+          })
+          .eq('id', appState.activeSessionId);
+        appState.activeSessionId = null;
+      } catch (e) {}
+    }
+
+    async function syncBatchToSupabase(manualTrigger = false) {
+      if (!appState.user || !appState.isSupabaseConfigured || !appState.supabase) {
+        if (manualTrigger) alert('Login ke akun Supabase terlebih dahulu untuk menyinkronkan data ke cloud.');
+        return;
+      }
+      if (!navigator.onLine || appState.cloudSyncQueue.length === 0) {
+        if (manualTrigger) addSystemLog('Tidak ada antrean paket baru untuk disinkronkan.', 'INFO');
+        return;
+      }
+
+      const batch = appState.cloudSyncQueue.splice(0, appState.cloudSyncQueue.length);
+      updateSyncQueueBadge();
+
+      try {
+        const { error } = await appState.supabase.from('vital_readings').insert(batch);
+        if (error) {
+          // Kembalikan ke antrean jika gagal
+          appState.cloudSyncQueue.unshift(...batch);
+          updateSyncQueueBadge();
+          addSystemLog(`Batch sync Supabase gagal: ${error.message}`, 'WARN');
+        } else {
+          addSystemLog(`Batch sync berhasil: ${batch.length} sampel diunggah ke Supabase.`, 'OK');
+        }
+      } catch (err) {
+        appState.cloudSyncQueue.unshift(...batch);
+        updateSyncQueueBadge();
+      }
+    }
+
+    function updateSyncQueueBadge() {
+      const el = document.getElementById('settingsQueueCount');
+      if (el) el.textContent = `${appState.cloudSyncQueue.length} paket`;
+    }
+
+    /* ============================================================================
+       15. PEMBARUAN ANTARMUKA UI & GRAFIK CHART.JS
+       ============================================================================ */
+    function getTimeOfDayGreeting() {
+      const hour = new Date().getHours();
+      if (hour >= 4 && hour < 11) return 'Selamat Pagi';
+      if (hour >= 11 && hour < 15) return 'Selamat Siang';
+      if (hour >= 15 && hour < 18) return 'Selamat Sore';
+      return 'Selamat Malam';
+    }
+
+    function applyProfileToUI() {
+      const name = appState.profile.full_name || 'Tamu';
+      const firstName = name.split(' ')[0];
+      const initial = firstName.charAt(0).toUpperCase();
+
+      document.getElementById('sidebarAvatar').textContent = initial;
+      document.getElementById('headerUserInitial').textContent = initial;
+      document.getElementById('sidebarGreeting').textContent = `Halo, ${firstName}!`;
+      document.getElementById('heroGreeting').textContent = `${getTimeOfDayGreeting()}, ${firstName}!`;
+
+      document.getElementById('profileNameInput').value = name;
+      document.getElementById('profileAgeInput').value = appState.profile.age;
+      document.getElementById('profileTargetStepsInput').value = appState.profile.target_steps;
+
+      // Update AI Age Formulas
+      const aiSample = evaluateAiHealth(0, 0, 0);
+      document.getElementById('aiDetailHrMax').textContent = `${aiSample.hrMax} bpm`;
+      document.getElementById('aiDetailAgeFormula').textContent = `Rumus Tanaka: 208 − (0.7 × ${appState.profile.age} tahun)`;
+      document.getElementById('aiDetailFatigueThreshold').textContent = `${aiSample.fatigueHrThreshold} bpm`;
+
+      if (appState.user) {
+        document.getElementById('headerUserLabel').textContent = firstName;
+        document.getElementById('cloudSyncDot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+        document.getElementById('cloudSyncLabel').textContent = 'Supabase Cloud Aktif';
+        document.getElementById('settingsAuthMode').textContent = 'Terautentikasi (Cloud)';
+        document.getElementById('settingsUserEmail').textContent = appState.user.email || '-';
+        document.getElementById('btnLogout').classList.remove('hidden');
+      } else {
+        document.getElementById('headerUserLabel').textContent = 'Masuk / Tamu';
+        document.getElementById('cloudSyncDot').className = 'w-2 h-2 rounded-full bg-amber-500';
+        document.getElementById('cloudSyncLabel').textContent = 'Mode Offline (Lokal)';
+        document.getElementById('settingsAuthMode').textContent = 'Tamu (Offline)';
+        document.getElementById('settingsUserEmail').textContent = '-';
+        document.getElementById('btnLogout').classList.add('hidden');
+      }
+    }
+
+    function updateDashboardUI(sample, animateHeart) {
+      const { hr_bpm, spo2_pct, steps, volt_v, current_ma, power_mw, device_status, seq, uptime_s } = sample;
+      const ai = sample._ai || evaluateAiHealth(hr_bpm, spo2_pct, steps);
+      const targetSteps = Number(appState.profile.target_steps) || 10000;
+
+      // 1. KPI Heart Rate
+      document.getElementById('kpiHrValue').textContent = hr_bpm > 0 ? hr_bpm : '--';
+      const heartIcon = document.getElementById('kpiHeartIcon');
+      if (animateHeart && hr_bpm > 0) heartIcon.classList.add('animate-heartbeat');
+
+      const hrZoneBadge = document.getElementById('kpiHrZoneBadge');
+      if (hr_bpm >= 120) {
+        hrZoneBadge.textContent = 'Tinggi!';
+        hrZoneBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-peach text-white';
+      } else if (hr_bpm > 0 && hr_bpm <= 45) {
+        hrZoneBadge.textContent = 'Rendah!';
+        hrZoneBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-200 text-amber-950';
+      } else if (hr_bpm > 0) {
+        hrZoneBadge.textContent = 'Normal';
+        hrZoneBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/80 text-sage-dark';
+      }
+
+      // 2. KPI Blood Oxygen SpO2
+      document.getElementById('kpiSpo2Value').textContent = spo2_pct > 0 ? spo2_pct : '--';
+      const spo2StatusEl = document.getElementById('kpiSpo2Status');
+      const spo2DotEl = document.getElementById('kpiSpo2Dot');
+      if (spo2_pct >= 95) {
+        spo2StatusEl.textContent = '95–100% Ideal';
+        spo2DotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+      } else if (spo2_pct >= 90) {
+        spo2StatusEl.textContent = 'Di bawah ideal';
+        spo2DotEl.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+      } else if (spo2_pct > 0) {
+        spo2StatusEl.textContent = 'Rendah!';
+        spo2DotEl.className = 'w-2.5 h-2.5 rounded-full bg-red-600 animate-ping';
+      }
+
+      // 3. KPI Aktivitas & Langkah
+      document.getElementById('kpiStepsValue').textContent = steps.toLocaleString('id-ID');
+      const kcal = Math.round(steps * 0.04);
+      document.getElementById('kpiCaloriesValue').textContent = `${kcal.toLocaleString('id-ID')} kcal`;
+      const stepPct = Math.min(100, Math.round((steps / targetSteps) * 100));
+      document.getElementById('kpiStepPctBadge').textContent = `${stepPct}% Target`;
+
+      // 4. KPI Device Power (INA219: 3.30 V - 4.20 V)
+      document.getElementById('kpiVoltValue').textContent = volt_v.toFixed(2);
+      document.getElementById('kpiCurrentValue').textContent = `${current_ma.toFixed(1)} mA`;
+      document.getElementById('kpiPowerValue').textContent = `${power_mw.toFixed(0)} mW`;
+      const battPct = Math.round(Math.min(100, Math.max(0, ((volt_v - 3.30) / (4.20 - 3.30)) * 100)));
+      document.getElementById('kpiBattPctBadge').textContent = `${battPct}%`;
+
+      // 5. Activity Rings (Move / Exercise / Stand)
+      const moveRatio = Math.min(1, steps / targetSteps);
+      const exMinutes = Math.min(25, Math.floor(appState.exerciseSeconds / 60) + Math.floor(steps / 450));
+      const exRatio = Math.min(1, exMinutes / 25);
+      const standHours = Math.min(12, Math.max(1, Math.floor(appState.standSeconds / 3600) || Math.ceil(steps / 900)));
+      const standRatio = Math.min(1, standHours / 12);
+
+      document.getElementById('ringMove').style.strokeDashoffset = (477.52 * (1 - moveRatio)).toFixed(2);
+      document.getElementById('ringExercise').style.strokeDashoffset = (364.42 * (1 - exRatio)).toFixed(2);
+      document.getElementById('ringStand').style.strokeDashoffset = (251.33 * (1 - standRatio)).toFixed(2);
+
+      document.getElementById('ringCenterHr').textContent = hr_bpm > 0 ? hr_bpm : '--';
+      document.getElementById('ringMoveText').textContent = `${steps.toLocaleString('id-ID')} / ${targetSteps.toLocaleString('id-ID')}`;
+      document.getElementById('ringExerciseText').textContent = `${exMinutes} / 25 mnt`;
+      document.getElementById('ringStandText').textContent = `${standHours} / 12 jam`;
+
+      // 6. AI Summary & Fatigue Badge
+      document.getElementById('aiActivityLevelBadge').textContent = ai.activityLevel;
+      document.getElementById('aiAdviceText').textContent = ai.advice;
+      const fatigueBadge = document.getElementById('aiFatigueBadge');
+      if (ai.fatigueRisk) {
+        fatigueBadge.textContent = 'Risiko Lelah';
+        fatigueBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-peach text-white';
+      } else {
+        fatigueBadge.textContent = 'Normal';
+        fatigueBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-sage-light text-sage-dark';
+      }
+
+      // Tab AI Detail Updates
+      document.getElementById('aiDetailCurrentStatus').textContent = `${ai.fatigueRisk ? 'Risiko Lelah' : 'Normal'} · ${ai.activityLevel}`;
+      document.getElementById('aiDetailStrainRatio').textContent = `Beban kardiovaskular: ${ai.strainPct}% HR_max`;
+      document.getElementById('aiFullRecommendation').textContent = ai.advice;
+
+      // 7. Last Active Timestamp & Diagnostics
+      const timeStr = new Date(sample.recorded_at).toTimeString().split(' ')[0];
+      document.getElementById('lastActiveBadge').textContent = `Last active: ${timeStr}`;
+      document.getElementById('diagSeq').textContent = seq;
+      document.getElementById('diagUptime').textContent = `${uptime_s} dtk`;
+      document.getElementById('diagLost').textContent = appState.lostPackets;
+      document.getElementById('diagStatusFirmware').textContent = device_status;
+      if (sample._hex) document.getElementById('diagRawHex').textContent = sample._hex;
+
+      // 8. Update Charts & History Lists
+      updateChartsFromBuffer();
+      renderHistoryViews();
+    }
+
+    function initCharts() {
+      // Sparkline HR
+      const sparkCtx = document.getElementById('hrSparklineCanvas').getContext('2d');
+      hrSparklineChart = new Chart(sparkCtx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            data: [],
+            borderColor: '#3B5E54',
+            borderWidth: 2.2,
+            tension: 0.42,
+            pointRadius: 0,
+            fill: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
+          scales: { x: { display: false }, y: { display: false, min: 45, max: 160 } }
+        }
+      });
+
+      // Dual-Axis Vitals Chart (HR & SpO2, 30 samples)
+      const dualCtx = document.getElementById('vitalsDualChart').getContext('2d');
+      vitalsDualChart = new Chart(dualCtx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: 'Heart Rate (bpm)',
+              data: [],
+              borderColor: '#E9805A',
+              backgroundColor: 'rgba(233, 128, 90, 0.14)',
+              borderWidth: 2.8,
+              tension: 0.4,
+              fill: true,
+              pointRadius: 2.5,
+              pointBackgroundColor: '#E9805A',
+              yAxisID: 'yHr'
+            },
+            {
+              label: 'SpO₂ (%)',
+              data: [],
+              borderColor: '#5B8FB9',
+              backgroundColor: 'rgba(91, 143, 185, 0.12)',
+              borderWidth: 2.8,
+              tension: 0.4,
+              fill: true,
+              pointRadius: 2.5,
+              pointBackgroundColor: '#5B8FB9',
+              yAxisID: 'ySpo2'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#2D2926',
+              titleFont: { family: 'Plus Jakarta Sans', weight: '700' },
+              bodyFont: { family: 'Plus Jakarta Sans', weight: '600' },
+              padding: 10,
+              cornerRadius: 12
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#7D746D', font: { size: 10, weight: '600' }, maxTicksLimit: 6 }
+            },
+            yHr: {
+              type: 'linear',
+              position: 'left',
+              min: 40,
+              max: 170,
+              grid: { color: 'rgba(125, 116, 109, 0.1)' },
+              ticks: { color: '#C9633F', font: { size: 11, weight: '700' } }
+            },
+            ySpo2: {
+              type: 'linear',
+              position: 'right',
+              min: 85,
+              max: 100,
+              grid: { drawOnChartArea: false },
+              ticks: { color: '#4A7D9E', font: { size: 11, weight: '700' } }
+            }
+          }
+        }
+      });
+
+      // Power Detail Chart (Tab Vitals)
+      const pwrCtx = document.getElementById('powerDetailChart').getContext('2d');
+      powerDetailChart = new Chart(pwrCtx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: 'Tegangan (V)',
+              data: [],
+              borderColor: '#4A7D9E',
+              borderWidth: 2.5,
+              tension: 0.35,
+              yAxisID: 'yV'
+            },
+            {
+              label: 'Daya (mW)',
+              data: [],
+              borderColor: '#E9805A',
+              borderWidth: 2.5,
+              tension: 0.35,
+              yAxisID: 'yP'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { maxTicksLimit: 6, color: '#7D746D' }, grid: { display: false } },
+            yV: { type: 'linear', position: 'left', min: 3.2, max: 4.3, ticks: { color: '#4A7D9E' } },
+            yP: { type: 'linear', position: 'right', min: 0, max: 400, grid: { drawOnChartArea: false }, ticks: { color: '#E9805A' } }
+          }
+        }
+      });
+    }
+
+    function updateChartsFromBuffer() {
+      const slice30 = appState.recentReadings.slice(-30);
+      const labels = slice30.map((r) => new Date(r.recorded_at).toTimeString().split(' ')[0]);
+      const hrData = slice30.map((r) => r.hr_bpm);
+      const spo2Data = slice30.map((r) => r.spo2_pct);
+      const voltData = slice30.map((r) => r.volt_v);
+      const powerData = slice30.map((r) => r.power_mw);
+
+      if (hrSparklineChart) {
+        hrSparklineChart.data.labels = labels.slice(-15);
+        hrSparklineChart.data.datasets[0].data = hrData.slice(-15);
+        hrSparklineChart.update('none');
+      }
+
+      if (vitalsDualChart) {
+        vitalsDualChart.data.labels = labels;
+        vitalsDualChart.data.datasets[0].data = hrData;
+        vitalsDualChart.data.datasets[1].data = spo2Data;
+        vitalsDualChart.update('none');
+      }
+
+      if (powerDetailChart) {
+        powerDetailChart.data.labels = labels;
+        powerDetailChart.data.datasets[0].data = voltData;
+        powerDetailChart.data.datasets[1].data = powerData;
+        powerDetailChart.update('none');
+      }
+    }
+
+    function renderHistoryViews() {
+      const last10 = appState.recentReadings.slice(-10).reverse();
+      const last10Container = document.getElementById('last10HistoryList');
+
+      if (last10.length === 0) {
+        last10Container.innerHTML = `
+          <div class="clay-inset rounded-2xl p-6 text-center text-xs font-semibold text-warmgray">
+            Belum ada sampel data. Klik <strong>Connect Device</strong> atau <strong>Mode Demo</strong>.
+          </div>`;
+      } else {
+        last10Container.innerHTML = last10.map((item) => {
+          const t = new Date(item.recorded_at).toTimeString().split(' ')[0];
+          const isErrorStatus = item.device_status.startsWith('ERROR') || item.device_status.startsWith('WARNING');
+          const badgeClass = isErrorStatus
+            ? 'bg-peach-light text-peach-dark'
+            : 'bg-sage-light text-sage-dark';
+
+          return `
+            <div class="clay-inset rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
+              <div class="flex items-center gap-2.5">
+                <span class="font-extrabold text-charcoal">${t}</span>
+                <span class="font-bold text-peach-dark">${item.hr_bpm} bpm</span>
+                <span class="font-bold text-sky-800">${item.spo2_pct}%</span>
+              </div>
+              <div class="flex items-center gap-2.5 text-warmgray font-bold">
+                <span>${item.steps.toLocaleString('id-ID')} lkh</span>
+                <span>${Number(item.volt_v).toFixed(2)}V · ${Number(item.current_ma).toFixed(1)}mA</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeClass}">${escapeHtml(item.device_status)}</span>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Full Table (Tab Riwayat Data)
+      const allDesc = appState.recentReadings.slice().reverse();
+      const tbody = document.getElementById('fullHistoryTableBody');
+      if (allDesc.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-warmgray font-semibold">Belum ada rekaman riwayat.</td></tr>';
+      } else {
+        tbody.innerHTML = allDesc.map((r) => {
+          const t = new Date(r.recorded_at).toLocaleTimeString('id-ID');
+          return `
+            <tr class="hover:bg-cream/80 transition-colors">
+              <td class="py-2.5 px-3.5 font-bold text-charcoal">${t}</td>
+              <td class="py-2.5 px-3 text-warmgray">${r.seq}</td>
+              <td class="py-2.5 px-3 font-extrabold text-peach-dark">${r.hr_bpm} bpm</td>
+              <td class="py-2.5 px-3 font-extrabold text-sky-900">${r.spo2_pct}%</td>
+              <td class="py-2.5 px-3 font-bold">${r.steps.toLocaleString('id-ID')}</td>
+              <td class="py-2.5 px-3 text-warmgray">${Number(r.volt_v).toFixed(2)} V / ${Number(r.current_ma).toFixed(1)} mA</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-sage-light text-sage-dark font-extrabold text-[10px]">${escapeHtml(r.device_status)}</span></td>
+              <td class="py-2.5 px-3 font-bold">${escapeHtml(r.ai_activity_level)}</td>
+            </tr>`;
+        }).join('');
+      }
+    }
+
+    function resetChartsAndUI() {
+      document.getElementById('kpiHrValue').textContent = '--';
+      document.getElementById('kpiSpo2Value').textContent = '--';
+      document.getElementById('kpiSpo2Status').textContent = 'Menunggu data';
+      document.getElementById('kpiStepsValue').textContent = '--';
+      document.getElementById('kpiCaloriesValue').textContent = '0 kcal';
+      document.getElementById('kpiVoltValue').textContent = '--';
+      document.getElementById('kpiCurrentValue').textContent = '-- mA';
+      document.getElementById('kpiPowerValue').textContent = '-- mW';
+      document.getElementById('kpiBattPctBadge').textContent = '--%';
+      document.getElementById('ringCenterHr').textContent = '--';
+      updateChartsFromBuffer();
+      renderHistoryViews();
+    }
+
+    /* ============================================================================
+       16. NAVIGASI TAB, MOBILE DRAWER & MODAL AUTH HELPERS
+       ============================================================================ */
+    const TAB_TITLES = {
+      dashboard: 'Dashboard',
+      vitals: 'Vitals & Grafik',
+      history: 'Riwayat Data',
+      ai: 'Ringkasan AI',
+      settings: 'Pengaturan Akun'
+    };
+
+    function switchTab(tabKey) {
+      Object.keys(TAB_TITLES).forEach((key) => {
+        const section = document.getElementById(`view-${key}`);
+        if (section) section.classList.toggle('hidden', key !== tabKey);
+      });
+
+      document.getElementById('pageTitle').textContent = TAB_TITLES[tabKey] || 'Dashboard';
+
+      // Desktop nav button styling
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.nav === tabKey;
+        if (active) {
+          btn.className = 'nav-btn clay-nav-active w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold transition-all active:scale-95';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-sage-dark hover:bg-cream/40 transition-all active:scale-95';
+        }
+      });
+
+      // Mobile bottom bar styling
+      document.querySelectorAll('.nav-btn-mobile').forEach((btn) => {
+        const active = btn.dataset.nav === tabKey;
+        btn.className = active
+          ? 'nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-charcoal bg-sage-light/70'
+          : 'nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-warmgray';
+      });
+
+      toggleMobileDrawer(false);
+    }
+
+    function toggleMobileDrawer(open) {
+      const sidebar = document.getElementById('appSidebar');
+      const backdrop = document.getElementById('mobileDrawerBackdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-[120%]');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-[120%]');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function handleAccountPillClick() {
+      if (appState.user) {
+        switchTab('settings');
+      } else {
+        openAuthModal('login');
+      }
+    }
+
+    function openAuthModal(defaultTab = 'login') {
+      switchAuthTab(defaultTab);
+      const modal = document.getElementById('authModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('authModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('authMessageBox').classList.add('hidden');
+
+      document.getElementById('authTabLogin').className = isLogin
+        ? 'py-2 rounded-xl text-xs font-extrabold bg-ivory text-charcoal shadow-xs transition-all'
+        : 'py-2 rounded-xl text-xs font-extrabold text-warmgray transition-all';
+
+      document.getElementById('authTabRegister').className = !isLogin
+        ? 'py-2 rounded-xl text-xs font-extrabold bg-ivory text-charcoal shadow-xs transition-all'
+        : 'py-2 rounded-xl text-xs font-extrabold text-warmgray transition-all';
+    }
+
+    function showAuthMessage(text, type) {
+      const box = document.getElementById('authMessageBox');
+      box.textContent = text;
+      box.classList.remove('hidden', 'bg-peach-light', 'text-peach-dark', 'bg-sage-light', 'text-sage-dark', 'bg-red-100', 'text-red-800');
+      if (type === 'ok') box.classList.add('bg-sage-light', 'text-sage-dark');
+      else if (type === 'warn') box.classList.add('bg-peach-light', 'text-peach-dark');
+      else box.classList.add('bg-red-100', 'text-red-800');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ============================================================================
+       17. BOOTSTRAP APLIKASI SAAT HALAMAN SIAP
+       ============================================================================ */
+    window.addEventListener('DOMContentLoaded', async () => {
+      const dateFormatter = new Intl.DateTimeFormat('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      document.getElementById('headerSubDate').textContent = dateFormatter.format(new Date());
+
+      addSystemLog('Health Monitor SRHV1.0 diinisialisasi.', 'INFO');
+      initCharts();
+      await initIndexedDB();
+      await initSupabaseIntegration();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (appState.cloudSyncQueue.length > 0) {
+        syncBatchToSupabase(false);
+      }
+    });
+  </script>
+</body>
+</html>
