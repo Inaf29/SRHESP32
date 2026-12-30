@@ -18,28 +18,28 @@
         extend: {
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', '"Nunito"', 'sans-serif'],
-            display: ['"Nunito"', '"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"Nunito"', 'sans-serif'],
           },
           colors: {
-            alabaster: '#F6F1EA',
-            cream: '#FAF6F0',
-            ivory: '#FCF9F4',
-            charcoal: '#2D2926',
-            warmgray: '#7D746D',
+            alabaster: '#B8C6DC',
+            cream: '#F2F4F7',
+            ivory: '#FAFBFD',
+            charcoal: '#151920',
+            warmgray: '#6E7785',
             sage: {
-              sidebar: '#CFE2D8',
-              light: '#DCEBE3',
-              DEFAULT: '#57887A',
-              dark: '#3B5E54',
+              sidebar: '#9ED7ED',
+              light: '#DFF0B5',
+              DEFAULT: '#72A85A',
+              dark: '#2F4A22',
             },
             peach: {
-              light: '#F9D8C9',
-              DEFAULT: '#E9805A',
-              dark: '#C65D38',
+              light: '#FDE2D4',
+              DEFAULT: '#F07A48',
+              dark: '#C95426',
             },
-            butter: '#FCE8C8',
-            sky: '#D9E6EE',
-            lavender: '#E6DDF0',
+            butter: '#F6E0B5',
+            sky: '#9ED7ED',
+            lavender: '#E6EFF6',
           },
         },
       },
@@ -55,146 +55,125 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', 'Nunito', sans-serif;
-      background-color: #F6F1EA;
-      color: #2D2926;
+      background: linear-gradient(145deg, #B3C2D8 0%, #C6D2E4 100%);
+      color: #151920;
       -webkit-font-smoothing: antialiased;
     }
 
     /* ============================================================
-       SOFT 3D CLAYMORPHISM SURFACES & CONTROLS
+       MODERN BENTO HEALTH DASHBOARD SURFACES
        ============================================================ */
-    .clay-card {
-      background: linear-gradient(145deg, #FFFDF9 0%, #F9F4EC 100%);
-      border-radius: 28px;
+    .bento-shell {
+      background: #EFF2F6;
+      border-radius: 34px;
       box-shadow:
-        0 14px 28px -8px rgba(45, 41, 38, 0.08),
-        0 4px 10px -2px rgba(45, 41, 38, 0.04),
-        inset 0 2px 4px rgba(255, 255, 255, 0.95),
-        inset 0 -3px 6px rgba(45, 41, 38, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.75);
+        0 28px 64px -16px rgba(21, 32, 52, 0.22),
+        0 4px 16px -4px rgba(21, 32, 52, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
     }
 
-    .clay-sidebar {
-      background: linear-gradient(160deg, #D7E8DF 0%, #C4DBD0 100%);
+    .clay-card {
+      background: #FAFBFD;
+      border-radius: 26px;
       box-shadow:
-        0 18px 36px -10px rgba(59, 94, 84, 0.16),
-        inset 0 2px 5px rgba(255, 255, 255, 0.85),
-        inset 0 -4px 8px rgba(59, 94, 84, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.65);
+        0 10px 26px -10px rgba(21, 32, 52, 0.07),
+        0 2px 6px -1px rgba(21, 32, 52, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.92);
     }
 
     .clay-sage {
-      background: linear-gradient(145deg, #E4F1EA 0%, #D2E5DB 100%);
+      background: linear-gradient(155deg, #EEF6DA 0%, #E1EEBE 100%);
       border-radius: 26px;
-      box-shadow:
-        0 12px 24px -8px rgba(59, 94, 84, 0.14),
-        inset 0 2px 4px rgba(255, 255, 255, 0.9),
-        inset 0 -3px 6px rgba(59, 94, 84, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 10px 24px -10px rgba(95, 130, 54, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.8);
     }
 
     .clay-peach {
-      background: linear-gradient(145deg, #FCE2D6 0%, #F5CCB9 100%);
+      background: linear-gradient(155deg, #FFF1EA 0%, #FCE1D3 100%);
       border-radius: 26px;
-      box-shadow:
-        0 12px 24px -8px rgba(198, 93, 56, 0.15),
-        inset 0 2px 4px rgba(255, 255, 255, 0.9),
-        inset 0 -3px 6px rgba(198, 93, 56, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 10px 24px -10px rgba(240, 122, 72, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.85);
     }
 
     .clay-butter {
-      background: linear-gradient(145deg, #FDF0D8 0%, #F9DFB6 100%);
+      background: linear-gradient(155deg, #FFF7E8 0%, #FBEACA 100%);
       border-radius: 26px;
-      box-shadow:
-        0 12px 24px -8px rgba(181, 134, 62, 0.15),
-        inset 0 2px 4px rgba(255, 255, 255, 0.92),
-        inset 0 -3px 6px rgba(181, 134, 62, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 10px 24px -10px rgba(205, 152, 65, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.85);
     }
 
     .clay-sky {
-      background: linear-gradient(145deg, #E3EEF5 0%, #CDDFEA 100%);
+      background: linear-gradient(160deg, #A4DBF0 0%, #92CFE8 100%);
       border-radius: 26px;
-      box-shadow:
-        0 12px 24px -8px rgba(72, 114, 142, 0.15),
-        inset 0 2px 4px rgba(255, 255, 255, 0.92),
-        inset 0 -3px 6px rgba(72, 114, 142, 0.08);
+      box-shadow: 0 12px 28px -10px rgba(68, 138, 172, 0.24);
       border: 1px solid rgba(255, 255, 255, 0.65);
     }
 
     .clay-lavender {
-      background: linear-gradient(145deg, #EFE8F7 0%, #DDD1EB 100%);
-      border-radius: 26px;
-      box-shadow:
-        0 12px 24px -8px rgba(114, 92, 145, 0.14),
-        inset 0 2px 4px rgba(255, 255, 255, 0.92),
-        inset 0 -3px 6px rgba(114, 92, 145, 0.08);
+      background: linear-gradient(160deg, #A4DBF0 0%, #90CEE7 100%);
+      border-radius: 24px;
+      box-shadow: 0 10px 22px -10px rgba(68, 138, 172, 0.2);
       border: 1px solid rgba(255, 255, 255, 0.65);
     }
 
     .clay-inset {
-      background: #F2ECE3;
-      box-shadow:
-        inset 3px 3px 7px rgba(45, 41, 38, 0.08),
-        inset -2px -2px 6px rgba(255, 255, 255, 0.85);
+      background: #E8ECF2;
+      box-shadow: inset 0 1px 3px rgba(21, 32, 52, 0.05);
     }
 
-    .clay-nav-active {
-      background: linear-gradient(145deg, #FFFDF9 0%, #F7F1E7 100%);
-      box-shadow:
-        0 8px 18px -4px rgba(59, 94, 84, 0.18),
-        inset 0 2px 3px rgba(255, 255, 255, 0.95),
-        inset 0 -2px 4px rgba(45, 41, 38, 0.05);
-      color: #2D2926;
+    .nav-pill-active {
+      background: #9ED7ED;
+      color: #151920;
+      box-shadow: 0 6px 14px -6px rgba(68, 138, 172, 0.45);
     }
 
     .clay-btn-terracotta {
-      background: linear-gradient(145deg, #F08F6B 0%, #DF714B 100%);
+      background: linear-gradient(145deg, #F38758 0%, #E56A38 100%);
       color: #FFFFFF;
-      box-shadow:
-        0 10px 20px -5px rgba(223, 113, 75, 0.45),
-        inset 0 2px 3px rgba(255, 255, 255, 0.55),
-        inset 0 -3px 5px rgba(156, 63, 32, 0.28);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      box-shadow: 0 8px 18px -6px rgba(229, 106, 56, 0.45);
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
     .clay-btn-terracotta:hover {
-      filter: brightness(1.03);
+      filter: brightness(1.04);
       transform: translateY(-1px);
     }
 
     .clay-btn-sage {
-      background: linear-gradient(145deg, #65998A 0%, #4B7A6C 100%);
-      color: #FFFFFF;
-      box-shadow:
-        0 10px 20px -5px rgba(75, 122, 108, 0.42),
-        inset 0 2px 3px rgba(255, 255, 255, 0.5),
-        inset 0 -3px 5px rgba(38, 68, 59, 0.3);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      background: linear-gradient(145deg, #CFE494 0%, #BBD575 100%);
+      color: #151920;
+      box-shadow: 0 8px 18px -6px rgba(132, 165, 58, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
     .clay-btn-sage:hover {
       filter: brightness(1.03);
       transform: translateY(-1px);
     }
 
+    .clay-btn-dark {
+      background: #22262D;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -6px rgba(21, 25, 32, 0.35);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .clay-btn-dark:hover {
+      background: #151920;
+      transform: translateY(-1px);
+    }
+
     .clay-btn-cream {
-      background: linear-gradient(145deg, #FFFFFF 0%, #F5EFE6 100%);
-      color: #2D2926;
-      box-shadow:
-        0 8px 18px -5px rgba(45, 41, 38, 0.12),
-        inset 0 2px 3px rgba(255, 255, 255, 0.95),
-        inset 0 -2px 4px rgba(45, 41, 38, 0.06);
+      background: #FFFFFF;
+      color: #151920;
+      box-shadow: 0 4px 12px -4px rgba(21, 32, 52, 0.1);
+      border: 1px solid rgba(21, 32, 52, 0.06);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .clay-btn-cream:hover {
       transform: translateY(-1px);
+      box-shadow: 0 8px 16px -6px rgba(21, 32, 52, 0.14);
     }
 
     .clay-icon-3d {
-      box-shadow:
-        0 8px 16px -4px rgba(45, 41, 38, 0.12),
-        inset 0 2px 3px rgba(255, 255, 255, 0.85),
-        inset 0 -2px 4px rgba(45, 41, 38, 0.08);
+      box-shadow: 0 6px 14px -4px rgba(21, 32, 52, 0.16);
     }
 
     /* Heartbeat gentle pulse */
@@ -220,175 +199,144 @@
 
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(246, 241, 234, 0.6);
+      background: rgba(232, 236, 242, 0.6);
       border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(125, 116, 109, 0.28);
+      background: rgba(110, 119, 133, 0.28);
       border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(125, 116, 109, 0.45);
+      background: rgba(110, 119, 133, 0.45);
     }
   </style>
 </head>
-<body class="min-h-screen bg-alabaster text-charcoal selection:bg-peach-light selection:text-charcoal">
+<body class="min-h-screen p-2 sm:p-5 lg:p-7 selection:bg-sky/40 selection:text-charcoal">
 
   <!-- ============================================================
-       MAIN APP SHELL
+       MAIN APP SHELL (BENTO CONTAINER)
        ============================================================ -->
-  <div class="min-h-screen flex flex-col lg:flex-row max-w-[1600px] mx-auto p-3 sm:p-5 lg:p-6 gap-5 pb-24 lg:pb-6">
-
-    <!-- MOBILE DRAWER BACKDROP -->
-    <div id="mobileDrawerBackdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-charcoal/30 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+  <div class="bento-shell max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-7 flex flex-col gap-5 pb-24 lg:pb-7">
 
     <!-- ============================================================
-         1. LEFT NAVIGATION SIDEBAR (Desktop Fixed / Mobile Slide Drawer)
+         1. TOP NAVIGATION BAR (Reference Bento Style)
          ============================================================ -->
-    <aside id="appSidebar" class="fixed lg:sticky top-3 left-3 bottom-3 lg:top-6 z-50 lg:z-20 w-[275px] shrink-0 clay-sidebar rounded-[32px] p-5 flex flex-col justify-between transition-transform duration-300 -translate-x-[120%] lg:translate-x-0 h-[calc(100vh-24px)] lg:h-[calc(100vh-48px)]">
-      <div>
-        <!-- Brand Badge -->
-        <div class="flex items-center justify-between mb-6 px-1">
-          <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#5E9384] to-[#3B5E54] clay-icon-3d flex items-center justify-center text-white">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
-                <path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>
-              </svg>
-            </div>
-            <div>
-              <span class="font-display font-extrabold text-sm tracking-tight text-charcoal block leading-none">Health Monitor</span>
-              <span class="text-[11px] font-bold text-sage-dark tracking-wider uppercase">SRHV1.0 · ESP32</span>
-            </div>
-          </div>
-          <button onclick="toggleMobileDrawer(false)" class="lg:hidden w-8 h-8 rounded-full bg-cream/80 flex items-center justify-center text-charcoal">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
+    <nav class="flex flex-wrap items-center justify-between gap-3 px-1 sm:px-2" aria-label="Navigasi Utama">
+      <!-- Brand Logo (assets/logo SRH.jpeg) -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full overflow-hidden border-2 border-white shadow-sm bg-white shrink-0">
+          <img src="assets/logo SRH.jpeg" alt="Logo SRH" class="w-full h-full object-cover" />
         </div>
-
-        <!-- User Avatar & Dynamic Greeting -->
-        <div class="bg-cream/65 backdrop-blur-xs rounded-[24px] p-3.5 mb-6 flex items-center gap-3 shadow-inner border border-white/60">
-          <div id="sidebarAvatar" class="w-12 h-12 rounded-full bg-gradient-to-br from-[#F39B7B] to-[#E9805A] clay-icon-3d flex items-center justify-center text-white font-display font-extrabold text-lg shrink-0">
-            T
-          </div>
-          <div class="min-w-0">
-            <p id="sidebarGreeting" class="font-display font-extrabold text-base text-charcoal truncate">Halo, Tamu!</p>
-            <div class="flex items-center gap-1.5 mt-0.5">
-              <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-              <span id="cloudSyncLabel" class="text-xs font-semibold text-warmgray truncate">Mode Offline (Lokal)</span>
-            </div>
-          </div>
+        <div class="hidden sm:block">
+          <span class="font-display font-extrabold text-sm tracking-tight text-charcoal block leading-none">SRH Monitor</span>
+          <span class="text-[11px] font-bold text-warmgray tracking-wide">ESP32 · SRHV1.0</span>
         </div>
-
-        <!-- Navigation Menu -->
-        <nav class="space-y-1.5" aria-label="Navigasi Utama">
-          <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn clay-nav-active w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold transition-all active:scale-95">
-            <span class="w-8 h-8 rounded-xl bg-sage-light/80 flex items-center justify-center text-sage-dark shadow-xs">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M4 13h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v8c0 .55.45 1 1 1zm0 8h6c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1zm10 0h6c.55 0 1-.45 1-1v-8c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1v8c0 .55.45 1 1 1zM13 4v4c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1z"/></svg>
-            </span>
-            <span>Dashboard</span>
-          </button>
-
-          <button onclick="switchTab('vitals')" data-nav="vitals" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-sage-dark hover:bg-cream/40 transition-all active:scale-95">
-            <span class="w-8 h-8 rounded-xl bg-cream/60 flex items-center justify-center text-sage-dark">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            </span>
-            <span>Vitals &amp; Grafik</span>
-          </button>
-
-          <button onclick="switchTab('history')" data-nav="history" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-sage-dark hover:bg-cream/40 transition-all active:scale-95">
-            <span class="w-8 h-8 rounded-xl bg-cream/60 flex items-center justify-center text-sage-dark">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
-            </span>
-            <span>Riwayat Data</span>
-          </button>
-
-          <button onclick="switchTab('ai')" data-nav="ai" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-sage-dark hover:bg-cream/40 transition-all active:scale-95">
-            <span class="w-8 h-8 rounded-xl bg-cream/60 flex items-center justify-center text-sage-dark">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4Z"/><path d="M16 14H8a4 4 0 0 0-4 4v2h16v-2a4 4 0 0 0-4-4Z"/></svg>
-            </span>
-            <span>Ringkasan AI</span>
-          </button>
-
-          <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-sage-dark hover:bg-cream/40 transition-all active:scale-95">
-            <span class="w-8 h-8 rounded-xl bg-cream/60 flex items-center justify-center text-sage-dark">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            </span>
-            <span>Pengaturan Akun</span>
-          </button>
-        </nav>
       </div>
 
-      <!-- Bottom Sidebar Card: SOS & Koneksi BLE -->
-      <div class="clay-peach !rounded-[24px] p-4 mt-4">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-peach-dark">Proteksi Darurat</span>
-          <span id="sidebarBleBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/75 text-charcoal">Standby</span>
-        </div>
-        <p class="text-xs text-charcoal/80 leading-relaxed mb-3">
-          Deteksi otomatis 15 detik aktif untuk anomali HR &amp; SpO₂ kritis.
-        </p>
-        <button onclick="triggerManualSOS()" class="w-full py-2.5 px-4 rounded-2xl clay-btn-terracotta font-display font-extrabold text-sm flex items-center justify-center gap-2 active:scale-95">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-          <span>SOS Manual</span>
+      <!-- Center Pill Navigation -->
+      <div class="hidden lg:flex items-center gap-1.5 bg-white/55 backdrop-blur-xs px-2 py-1.5 rounded-full border border-white/80 shadow-2xs">
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn nav-pill-active px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-2 transition-all active:scale-95 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button onclick="switchTab('vitals')" data-nav="vitals" class="nav-btn px-4 py-2 rounded-full text-xs font-bold text-warmgray hover:text-charcoal hover:bg-white/70 flex items-center gap-2 transition-all active:scale-95 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Vitals</span>
+        </button>
+        <button onclick="switchTab('history')" data-nav="history" class="nav-btn px-4 py-2 rounded-full text-xs font-bold text-warmgray hover:text-charcoal hover:bg-white/70 flex items-center gap-2 transition-all active:scale-95 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+          <span>Riwayat</span>
+        </button>
+        <button onclick="switchTab('ai')" data-nav="ai" class="nav-btn px-4 py-2 rounded-full text-xs font-bold text-warmgray hover:text-charcoal hover:bg-white/70 flex items-center gap-2 transition-all active:scale-95 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Ringkasan AI</span>
+        </button>
+        <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn px-4 py-2 rounded-full text-xs font-bold text-warmgray hover:text-charcoal hover:bg-white/70 flex items-center gap-2 transition-all active:scale-95 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Pengaturan</span>
         </button>
       </div>
-    </aside>
+
+      <!-- Right User Profile & Notification Bell -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Greeting & Account Pill with assets/person.jpeg -->
+        <button onclick="handleAccountPillClick()" id="accountPillBtn" class="flex items-center gap-2.5 pl-3 pr-1.5 py-1 rounded-full bg-white/65 hover:bg-white border border-white/80 transition-all active:scale-95 cursor-pointer">
+          <div class="text-right hidden sm:block">
+            <span id="headerUserLabel" class="block text-xs font-extrabold text-charcoal leading-tight max-w-[120px] truncate">Halo, Tamu</span>
+            <span id="cloudSyncLabel" class="block text-[10px] font-semibold text-warmgray leading-tight">Mode Offline</span>
+          </div>
+          <span id="headerUserInitial" class="hidden">T</span>
+          <span id="sidebarAvatar" class="hidden">T</span>
+          <span id="cloudSyncDot" class="hidden"></span>
+          <div class="w-9 h-9 rounded-full overflow-hidden border-2 border-white shadow-xs shrink-0">
+            <img src="assets/person.jpeg" alt="Profil Pengguna" class="w-full h-full object-cover" />
+          </div>
+        </button>
+
+        <!-- Vital Alert Notification Bell -->
+        <div class="relative">
+          <button onclick="toggleAlertPopover()" class="w-10 h-10 rounded-full bg-white/80 hover:bg-white border border-white flex items-center justify-center text-charcoal relative shadow-xs active:scale-95 cursor-pointer" aria-label="Notifikasi Peringatan Vital">
+            <svg class="w-5 h-5 text-charcoal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span id="alertBadgeCount" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-peach text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm">0</span>
+          </button>
+
+          <!-- Alert Dropdown Popover -->
+          <div id="alertPopover" class="hidden absolute right-0 mt-3 w-80 sm:w-96 clay-card p-4 z-50">
+            <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-charcoal/10">
+              <span class="font-display font-extrabold text-sm text-charcoal">Peringatan Vital</span>
+              <button onclick="clearAlertNotifications()" class="text-xs font-bold text-peach-dark hover:underline">Bersihkan</button>
+            </div>
+            <div id="alertNotificationList" class="max-h-64 overflow-y-auto space-y-2 text-xs">
+              <p class="text-warmgray text-center py-4">Belum ada peringatan vital tercatat.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
 
     <!-- ============================================================
          MAIN WORKSPACE COLUMN
          ============================================================ -->
     <main class="flex-1 min-w-0 flex flex-col gap-5">
 
-      <!-- 2. TOP HEADER BAR -->
-      <header class="clay-card !rounded-[26px] px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 relative z-30">
-        <div class="flex items-center gap-3">
-          <button onclick="toggleMobileDrawer(true)" class="lg:hidden w-10 h-10 rounded-2xl clay-btn-cream flex items-center justify-center text-charcoal active:scale-95" aria-label="Buka Menu">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
-          </button>
-          <div>
-            <h1 id="pageTitle" class="font-display font-extrabold text-xl sm:text-2xl text-charcoal tracking-tight">Dashboard</h1>
-            <p id="headerSubDate" class="text-xs font-semibold text-warmgray hidden sm:block">Pemantau Kesehatan Real-Time ESP32</p>
-          </div>
+      <!-- 2. DASHBOARD HEADER ROW (Title + Action Pills) -->
+      <header class="flex flex-wrap items-center justify-between gap-3 px-1 sm:px-2">
+        <div>
+          <h1 id="pageTitle" class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal tracking-tight">Dashboard</h1>
+          <p class="text-xs font-semibold text-warmgray mt-0.5"><span id="heroGreeting">Selamat Datang</span> · <span id="headerSubDate">Pemantau Kesehatan Real-Time ESP32</span></p>
         </div>
 
-        <div class="flex items-center gap-2.5 sm:gap-3">
-          <!-- BLE Connection Status Pill -->
-          <div id="bleStatusPill" class="clay-inset px-3.5 py-2 rounded-full flex items-center gap-2 text-xs font-bold text-charcoal">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- BLE Status Pill -->
+          <div id="bleStatusPill" class="bg-white/80 border border-white px-3.5 py-2 rounded-full flex items-center gap-2 text-xs font-bold text-charcoal shadow-2xs">
             <span id="bleStatusDot" class="w-2.5 h-2.5 rounded-full bg-stone-400"></span>
             <span id="bleStatusText">Disconnected</span>
+            <span id="sidebarBleBadge" class="hidden">Standby</span>
           </div>
 
-          <!-- Vital Alert Notification Bell -->
-          <div class="relative">
-            <button onclick="toggleAlertPopover()" class="w-10 h-10 rounded-full clay-btn-cream flex items-center justify-center text-charcoal relative active:scale-95" aria-label="Notifikasi Peringatan Vital">
-              <svg class="w-5 h-5 text-charcoal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-              </svg>
-              <span id="alertBadgeCount" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-peach text-white text-[11px] font-extrabold flex items-center justify-center shadow-sm">0</span>
-            </button>
+          <!-- Connect Device Pill (Lime Green matching reference) -->
+          <button id="btnConnectBle" onclick="toggleBleConnection()" class="clay-btn-sage px-4 py-2 rounded-full font-display font-extrabold text-xs sm:text-sm flex items-center gap-2 active:scale-95 cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+            <span id="btnConnectBleText">Connect Device</span>
+          </button>
 
-            <!-- Alert Dropdown Popover -->
-            <div id="alertPopover" class="hidden absolute right-0 mt-3 w-80 sm:w-96 clay-card p-4 z-50">
-              <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-charcoal/10">
-                <span class="font-display font-extrabold text-sm text-charcoal">Peringatan Vital</span>
-                <button onclick="clearAlertNotifications()" class="text-xs font-bold text-peach-dark hover:underline">Bersihkan</button>
-              </div>
-              <div id="alertNotificationList" class="max-h-64 overflow-y-auto space-y-2 text-xs">
-                <p class="text-warmgray text-center py-4">Belum ada peringatan vital tercatat.</p>
-              </div>
-            </div>
-          </div>
+          <!-- Mode Demo Dark Pill (Charcoal matching reference date pill) -->
+          <button id="btnDemoMode" onclick="toggleDemoMode()" class="clay-btn-dark px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm flex items-center gap-2 active:scale-95 cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span id="btnDemoModeText">Mode Demo</span>
+          </button>
 
-          <!-- User Account Pill Button -->
-          <button onclick="handleAccountPillClick()" id="accountPillBtn" class="clay-btn-cream px-3.5 py-2 rounded-full flex items-center gap-2 text-xs sm:text-sm font-bold text-charcoal active:scale-95">
-            <span class="w-6 h-6 rounded-full bg-sage-light text-sage-dark flex items-center justify-center font-extrabold text-xs" id="headerUserInitial">T</span>
-            <span id="headerUserLabel" class="max-w-[110px] truncate">Masuk / Tamu</span>
+          <!-- SOS Manual Pill -->
+          <button onclick="triggerManualSOS()" class="clay-btn-terracotta px-4 py-2 rounded-full font-display font-extrabold text-xs sm:text-sm flex items-center gap-1.5 active:scale-95 cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            <span>SOS</span>
           </button>
         </div>
       </header>
@@ -408,346 +356,397 @@
       </div>
 
       <!-- ============================================================
-           TAB 1: DASHBOARD VIEW (PRIMARY)
+           TAB 1: DASHBOARD VIEW (3-COLUMN BENTO GRID)
            ============================================================ -->
       <section id="view-dashboard" class="space-y-5">
 
-        <!-- 3. HERO WELCOME BANNER -->
-        <div class="clay-peach p-6 sm:p-7 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
-          <div class="max-w-xl z-10 text-center md:text-left">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/65 text-xs font-extrabold text-peach-dark mb-3 shadow-2xs">
-              <span class="w-2 h-2 rounded-full bg-peach animate-pulse"></span>
-              <span>ESP32 BLE Telemetry · 20-Byte CRC16</span>
+        <!-- TOP 3-COLUMN BENTO GRID -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+          <!-- ========== LEFT COLUMN (2x2 Mini KPIs + Large Heart Rate Card) ========== -->
+          <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            <!-- 2x2 Mini KPI Grid -->
+            <div class="grid grid-cols-2 gap-4">
+
+              <!-- Mini Card 1: Blood Oxygen SpO2 (Off-White + Orange Badge) -->
+              <div class="clay-card p-4 flex flex-col justify-between min-h-[146px]">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="w-10 h-10 rounded-full bg-[#F07A48] text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  </div>
+                  <span id="kpiSpo2Dot" class="w-2.5 h-2.5 rounded-full bg-stone-400 mt-1"></span>
+                </div>
+                <div class="mt-2">
+                  <p class="text-sm font-bold text-charcoal">Blood Oxygen</p>
+                  <p id="kpiSpo2Status" class="text-[11px] font-medium text-warmgray truncate">Menunggu data</p>
+                </div>
+                <div class="flex items-baseline gap-1 mt-1">
+                  <span id="kpiSpo2Value" class="font-display font-extrabold text-2xl text-charcoal tabular-nums">--</span>
+                  <span class="text-xs font-bold text-warmgray">% SpO₂</span>
+                </div>
+              </div>
+
+              <!-- Mini Card 2: Device Power INA219 (Off-White + Lime Badge) -->
+              <div class="clay-card p-4 flex flex-col justify-between min-h-[146px]">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="w-10 h-10 rounded-full bg-[#C4DA8A] text-charcoal flex items-center justify-center shrink-0 shadow-xs">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  </div>
+                  <span id="kpiBattPctBadge" class="text-xs font-extrabold text-charcoal tabular-nums">--%</span>
+                </div>
+                <div class="mt-2">
+                  <p class="text-sm font-bold text-charcoal">Device Power</p>
+                  <p class="text-[11px] font-medium text-warmgray truncate"><span id="kpiCurrentValue">-- mA</span> · <span id="kpiPowerValue">-- mW</span></p>
+                </div>
+                <div class="flex items-baseline gap-1 mt-1">
+                  <span id="kpiVoltValue" class="font-display font-extrabold text-2xl text-charcoal tabular-nums">--</span>
+                  <span class="text-xs font-bold text-warmgray">Volt</span>
+                </div>
+              </div>
+
+              <!-- Mini Card 3: Aktivitas & Langkah (SKY BLUE HIGHLIGHT + Segmented Lime Progress) -->
+              <div class="clay-sky p-4 flex flex-col justify-between min-h-[146px]">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="w-10 h-10 rounded-2xl bg-white/35 border border-white/50 text-charcoal flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v6l4 2"/><circle cx="12" cy="12" r="9"/></svg>
+                  </div>
+                  <span id="kpiStepPctBadge" class="text-xs font-extrabold text-charcoal tabular-nums">0%</span>
+                </div>
+                <div class="mt-2">
+                  <p class="text-sm font-bold text-charcoal">Langkah</p>
+                  <p class="text-[11px] font-semibold text-charcoal/75 tabular-nums"><span id="kpiStepsValue">--</span> · <span id="kpiCaloriesValue">0 kcal</span></p>
+                </div>
+                <!-- Segmented Lime Progress Bar (matches reference Water card) -->
+                <div id="stepsSegmentedBar" class="grid grid-cols-10 gap-1 mt-2 h-4 items-center bg-white/30 rounded-lg px-1 py-0.5">
+                  <span class="h-2.5 rounded-xs bg-[#A7C957]"></span>
+                  <span class="h-2.5 rounded-xs bg-[#A7C957]"></span>
+                  <span class="h-2.5 rounded-xs bg-[#A7C957]"></span>
+                  <span class="h-2.5 rounded-xs bg-white/75"></span>
+                  <span class="h-2.5 rounded-xs bg-white/75"></span>
+                  <span class="h-2.5 rounded-xs bg-white/75"></span>
+                  <span class="h-2.5 rounded-xs bg-white/75"></span>
+                  <span class="h-2.5 rounded-xs bg-white/75"></span>
+                  <span class="h-2.5 rounded-xs bg-white/75"></span>
+                  <span class="h-2.5 rounded-xs bg-white/75"></span>
+                </div>
+              </div>
+
+              <!-- Mini Card 4: AI Activity & Fatigue (Off-White + Amber Badge) -->
+              <div class="clay-card p-4 flex flex-col justify-between min-h-[146px]">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="w-10 h-10 rounded-full bg-[#E5A952] text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4Z"/><path d="M16 14H8a4 4 0 0 0-4 4v2h16v-2a4 4 0 0 0-4-4Z"/></svg>
+                  </div>
+                  <span id="aiFatigueBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sage-light text-sage-dark">Normal</span>
+                </div>
+                <div class="mt-2">
+                  <p class="text-sm font-bold text-charcoal">Status AI</p>
+                  <p class="text-[11px] font-medium text-warmgray">Klasifikasi aktivitas</p>
+                </div>
+                <div class="mt-1">
+                  <span id="aiActivityLevelBadge" class="font-display font-extrabold text-base text-charcoal">Sedentary</span>
+                </div>
+              </div>
             </div>
-            <h2 id="heroGreeting" class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal tracking-tight leading-tight">
-              Selamat Pagi, Tamu!
-            </h2>
-            <p class="text-sm sm:text-base font-medium text-charcoal/80 mt-2 leading-relaxed">
-              Pantau detak jantung, saturasi oksigen, dan aktivitas harianmu secara real-time.
-            </p>
 
-            <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 mt-5">
-              <button id="btnConnectBle" onclick="toggleBleConnection()" class="clay-btn-terracotta px-5 py-3 rounded-full font-display font-extrabold text-sm flex items-center gap-2.5 active:scale-95">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
-                <span id="btnConnectBleText">Connect Device</span>
-              </button>
+            <!-- Large Heart Rate Card (Matches reference Heart Rate card) -->
+            <div class="clay-card p-5 flex-1 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-sky/75 text-charcoal flex items-center justify-center shrink-0">
+                    <svg id="kpiHeartIcon" class="w-5 h-5 text-[#22262D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                  </div>
+                  <div>
+                    <p class="text-sm font-bold text-charcoal leading-tight">Heart rate</p>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                      <span class="w-2 h-2 rounded-full bg-[#A7C957]"></span>
+                      <span id="kpiHrZoneBadge" class="text-xs font-bold text-warmgray">Menunggu</span>
+                    </div>
+                  </div>
+                </div>
+                <span id="lastActiveBadge" class="px-3 py-1 rounded-full bg-[#EFF2F6] text-[11px] font-bold text-charcoal">Live · --:--</span>
+              </div>
 
-              <button id="btnDemoMode" onclick="toggleDemoMode()" class="clay-btn-sage px-5 py-3 rounded-full font-display font-extrabold text-sm flex items-center gap-2.5 active:scale-95">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                <span id="btnDemoModeText">Mode Demo</span>
-              </button>
+              <!-- Live Heart Sparkline & Pulse Graphic -->
+              <div class="my-3 relative flex flex-col items-center justify-center">
+                <div class="w-full h-24">
+                  <canvas id="hrSparklineCanvas"></canvas>
+                </div>
+              </div>
+
+              <div class="flex items-end justify-between">
+                <div>
+                  <span class="text-[11px] font-bold text-[#F07A48] block">↗ Real-time ESP32</span>
+                  <div class="flex items-baseline gap-1.5">
+                    <span id="kpiHrValue" class="font-display font-extrabold text-3xl sm:text-4xl text-charcoal tabular-nums">--</span>
+                    <span class="text-sm font-bold text-warmgray">bpm</span>
+                  </div>
+                </div>
+                <button onclick="switchTab('vitals')" class="w-10 h-10 rounded-full clay-btn-dark flex items-center justify-center active:scale-95 cursor-pointer" aria-label="Lihat Detail Vitals">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- Soft 3D Clay Decorative Health Illustration -->
-          <div class="shrink-0 relative w-44 h-36 sm:w-52 sm:h-40 flex items-center justify-center select-none" aria-hidden="true">
-            <svg viewBox="0 0 220 170" class="w-full h-full drop-shadow-md">
-              <defs>
-                <radialGradient id="clayHeartGrad" cx="35%" cy="30%" r="70%">
-                  <stop offset="0%" stop-color="#FFAE92"/>
-                  <stop offset="55%" stop-color="#E9805A"/>
-                  <stop offset="100%" stop-color="#C65D38"/>
-                </radialGradient>
-                <radialGradient id="clayOrbSage" cx="30%" cy="25%" r="70%">
-                  <stop offset="0%" stop-color="#9BD0BF"/>
-                  <stop offset="65%" stop-color="#57887A"/>
-                  <stop offset="100%" stop-color="#3B5E54"/>
-                </radialGradient>
-                <radialGradient id="clayOrbSky" cx="30%" cy="25%" r="70%">
-                  <stop offset="0%" stop-color="#FFFFFF"/>
-                  <stop offset="60%" stop-color="#B9D7EA"/>
-                  <stop offset="100%" stop-color="#7FA8C4"/>
-                </radialGradient>
-                <linearGradient id="watchBand" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#FFFDF9"/>
-                  <stop offset="100%" stop-color="#EADFD2"/>
-                </linearGradient>
-              </defs>
-              <!-- Floating Pastel Clay Spheres -->
-              <circle cx="38" cy="42" r="18" fill="url(#clayOrbSage)" opacity="0.92"/>
-              <circle cx="185" cy="38" r="14" fill="url(#clayOrbSky)" opacity="0.95"/>
-              <circle cx="182" cy="132" r="20" fill="url(#clayOrbSage)" opacity="0.85"/>
-              <!-- Smartwatch Clay Body -->
-              <rect x="74" y="14" width="72" height="142" rx="28" fill="url(#watchBand)"/>
-              <rect x="64" y="34" width="92" height="102" rx="30" fill="#FCF9F4" stroke="#FFFFFF" stroke-width="3"/>
-              <rect x="73" y="43" width="74" height="84" rx="22" fill="#2D2926"/>
-              <!-- 3D Clay Heart Inside Watch -->
-              <path d="M110 104 C110 104 86 89 86 73 C86 64 93 58 101 58 C106 58 109 61 110 64 C111 61 114 58 119 58 C127 58 134 64 134 73 C134 89 110 104 110 104 Z" fill="url(#clayHeartGrad)"/>
-              <!-- Pulse Wave -->
-              <path d="M82 83 H96 L101 73 L108 93 L114 78 L119 83 H138" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- O2 Pill Badge -->
-              <rect x="22" y="104" width="54" height="28" rx="14" fill="#FCF9F4"/>
-              <text x="49" y="122" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="12" fill="#3B5E54">Health</text>
-            </svg>
-          </div>
-        </div>
+          <!-- ========== MIDDLE COLUMN (Sky-Blue Vitals Chart + Today Pemantauan Cards) ========== -->
+          <div class="lg:col-span-7 xl:col-span-5 flex flex-col gap-4">
 
-        <!-- 4. ROW OF 4 MAIN KPI CARDS (4 Col Desktop, 2x2 Mobile) -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          <!-- KPI 1: Heart Rate (Sage) -->
-          <div class="clay-sage p-4 sm:p-5 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#6BA191] to-[#4A796B] clay-icon-3d flex items-center justify-center text-white shrink-0">
-                <svg id="kpiHeartIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <!-- Sky-Blue Featured Chart Card (Matches reference 18 May - 24 May card) -->
+            <div class="clay-sky p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-3">
+                <button onclick="switchTab('vitals')" class="w-8 h-8 rounded-full bg-white/35 hover:bg-white/60 flex items-center justify-center text-charcoal transition cursor-pointer" aria-label="Vitals">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <div class="text-center">
+                  <h3 class="font-display font-extrabold text-sm sm:text-base text-charcoal">Real-time Vitals Overview</h3>
+                  <p class="text-[11px] font-semibold text-charcoal/70">16 sampel terakhir · Heart Rate &amp; SpO₂</p>
+                </div>
+                <button onclick="switchTab('history')" class="w-8 h-8 rounded-full bg-white/35 hover:bg-white/60 flex items-center justify-center text-charcoal transition cursor-pointer" aria-label="Riwayat">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg>
+                </button>
               </div>
-              <span id="kpiHrZoneBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/75 text-sage-dark">Menunggu</span>
-            </div>
 
-            <div class="mt-3">
-              <p class="text-xs font-bold text-sage-dark/85 uppercase tracking-wide">Heart Rate</p>
-              <div class="flex items-baseline gap-1.5 mt-0.5">
-                <span id="kpiHrValue" class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal tabular-nums">--</span>
-                <span class="text-xs sm:text-sm font-bold text-warmgray">bpm</span>
+              <!-- Dual Summary Stats -->
+              <div class="grid grid-cols-2 gap-3 mb-3">
+                <div class="flex items-center gap-2.5 bg-white/30 rounded-2xl px-3 py-2">
+                  <div class="w-9 h-9 rounded-full bg-white/50 flex items-center justify-center text-charcoal shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                  </div>
+                  <div>
+                    <span class="text-[11px] font-semibold text-charcoal/75 block">Live HR</span>
+                    <span id="ringCenterHr" class="font-display font-extrabold text-lg text-charcoal tabular-nums">--</span>
+                    <span class="text-[11px] font-bold text-charcoal/75">bpm</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5 bg-white/30 rounded-2xl px-3 py-2">
+                  <div class="w-9 h-9 rounded-full bg-white/50 flex items-center justify-center text-charcoal shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  </div>
+                  <div>
+                    <span class="text-[11px] font-semibold text-charcoal/75 block">SpO₂ Level</span>
+                    <span id="chartSummarySpo2" class="font-display font-extrabold text-lg text-charcoal tabular-nums">--</span>
+                    <span class="text-[11px] font-bold text-charcoal/75">%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Chart Canvas (Clean, directly on Sky-Blue surface) -->
+              <div class="relative w-full h-56 sm:h-60 pt-2">
+                <canvas id="vitalsDualChart"></canvas>
               </div>
             </div>
 
-            <!-- Mini Sparkline Chart -->
-            <div class="h-10 mt-2 w-full">
-              <canvas id="hrSparklineCanvas"></canvas>
+            <!-- Bottom Section: Perangkat & Rekomendasi (Matches Today Exercises) -->
+            <div class="flex items-center justify-between px-1 pt-1">
+              <h3 class="font-display font-extrabold text-base sm:text-lg text-charcoal">Perangkat &amp; Rekomendasi</h3>
+              <button onclick="switchTab('ai')" class="text-xs font-bold text-warmgray hover:text-charcoal cursor-pointer">Detail AI ▾</button>
             </div>
-          </div>
 
-          <!-- KPI 2: Blood Oxygen SpO2 (Peach) -->
-          <div class="clay-peach p-4 sm:p-5 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F29674] to-[#DC6E48] clay-icon-3d flex items-center justify-center text-white shrink-0">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <!-- Card 1: Smartwatch SRH with assets/Wearing Smartwatach(SRH) .jpeg -->
+            <div class="clay-card p-4 flex items-center justify-between gap-4 overflow-hidden">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-5 h-5 rounded-full bg-[#C4DA8A] text-charcoal flex items-center justify-center text-[11px] font-extrabold">✓</span>
+                  <h4 class="font-display font-extrabold text-sm sm:text-base text-charcoal truncate">Smartwatch SRH ESP32</h4>
+                </div>
+                <p class="text-xs text-warmgray leading-relaxed line-clamp-2">
+                  Telemetri BLE 20-byte CRC16 aktif untuk pemantauan HR, SpO₂, langkah &amp; daya INA219.
+                </p>
+                <p class="font-display font-extrabold text-base text-charcoal mt-2">Real-Time BLE</p>
               </div>
-              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/75 text-peach-dark">Oksigen</span>
-            </div>
-
-            <div class="mt-3">
-              <p class="text-xs font-bold text-peach-dark/90 uppercase tracking-wide">Blood Oxygen</p>
-              <div class="flex items-baseline gap-1 mt-0.5">
-                <span id="kpiSpo2Value" class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal tabular-nums">--</span>
-                <span class="text-sm font-bold text-warmgray">%</span>
+              <div class="w-28 h-24 sm:w-32 sm:h-24 rounded-2xl overflow-hidden shrink-0 border border-charcoal/10 shadow-xs">
+                <img src="assets/Wearing Smartwatach(SRH) .jpeg" alt="Smartwatch SRH" class="w-full h-full object-cover" />
               </div>
             </div>
 
-            <div class="mt-3 pt-2 border-t border-peach-dark/10 flex items-center justify-between">
-              <span id="kpiSpo2Status" class="text-xs font-extrabold text-charcoal/85">Menunggu data</span>
-              <span id="kpiSpo2Dot" class="w-2.5 h-2.5 rounded-full bg-stone-400"></span>
+            <!-- Card 2: Sky-Blue AI Advice Card -->
+            <div class="clay-sky p-4 flex items-center justify-between gap-3">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <h4 class="font-display font-extrabold text-sm text-charcoal">Analisis Kesehatan AI</h4>
+                  <span class="w-6 h-6 rounded-full bg-white/40 flex items-center justify-center text-xs font-extrabold text-charcoal">✓</span>
+                </div>
+                <p id="aiAdviceText" class="text-xs font-medium text-charcoal/85 leading-relaxed">
+                  Hubungkan perangkat ESP32 atau aktifkan Mode Demo untuk mulai menganalisis zona detak jantung dan tingkat kelelahan Anda.
+                </p>
+              </div>
             </div>
           </div>
 
-          <!-- KPI 3: Aktivitas & Langkah (Butter Yellow) -->
-          <div class="clay-butter p-4 sm:p-5 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#EBB562] to-[#C88E38] clay-icon-3d flex items-center justify-center text-white shrink-0">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v6l4 2"/><circle cx="12" cy="12" r="9"/></svg>
+          <!-- ========== RIGHT COLUMN (Activity Rings + Wellness Score Gauge) ========== -->
+          <div class="lg:col-span-12 xl:col-span-4 flex flex-col gap-4">
+
+            <!-- Top Card: Activity Rings & SOS Monitor (Matches Training Days) -->
+            <div class="clay-card p-5 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display font-extrabold text-base text-charcoal">Activity &amp; SOS</h3>
+                <span class="text-xs font-bold text-warmgray">‹ Hari Ini ›</span>
               </div>
-              <span id="kpiStepPctBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/75 text-amber-800">0% Target</span>
-            </div>
 
-            <div class="mt-3">
-              <p class="text-xs font-bold text-amber-900/80 uppercase tracking-wide">Aktivitas &amp; Langkah</p>
-              <div class="flex items-baseline gap-1.5 mt-0.5">
-                <span id="kpiStepsValue" class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal tabular-nums">--</span>
-                <span class="text-xs font-bold text-warmgray">langkah</span>
+              <!-- 7-Day Mini Calendar Strip -->
+              <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-warmgray">
+                <div class="flex flex-col items-center gap-1"><span>Min</span><span class="w-7 h-7 rounded-full flex items-center justify-center text-charcoal">1</span></div>
+                <div class="flex flex-col items-center gap-1"><span>Sen</span><span class="w-7 h-7 rounded-full bg-sky/70 text-charcoal flex items-center justify-center font-extrabold">2</span></div>
+                <div class="flex flex-col items-center gap-1"><span>Sel</span><span class="w-7 h-7 rounded-full flex items-center justify-center text-charcoal">3</span></div>
+                <div class="flex flex-col items-center gap-1"><span>Rab</span><span class="w-7 h-7 rounded-full flex items-center justify-center text-charcoal">4</span></div>
+                <div class="flex flex-col items-center gap-1"><span>Kam</span><span class="w-7 h-7 rounded-full bg-[#C4DA8A] text-charcoal flex items-center justify-center font-extrabold">5</span></div>
+                <div class="flex flex-col items-center gap-1"><span>Jum</span><span class="w-7 h-7 rounded-full flex items-center justify-center text-charcoal">6</span></div>
+                <div class="flex flex-col items-center gap-1"><span>Sab</span><span class="w-7 h-7 rounded-full flex items-center justify-center text-charcoal">7</span></div>
+              </div>
+
+              <!-- Concentric Activity Rings + Breakdown -->
+              <div class="flex items-center gap-4">
+                <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+                  <svg viewBox="0 0 180 180" class="w-full h-full -rotate-90">
+                    <circle cx="90" cy="90" r="76" fill="none" stroke="#FCE1D3" stroke-width="14" stroke-linecap="round"/>
+                    <circle id="ringMove" cx="90" cy="90" r="76" fill="none" stroke="#F07A48" stroke-width="14" stroke-linecap="round"
+                      stroke-dasharray="477.52" stroke-dashoffset="477.52" class="transition-all duration-500"/>
+
+                    <circle cx="90" cy="90" r="56" fill="none" stroke="#E1EEBE" stroke-width="14" stroke-linecap="round"/>
+                    <circle id="ringExercise" cx="90" cy="90" r="56" fill="none" stroke="#72A85A" stroke-width="14" stroke-linecap="round"
+                      stroke-dasharray="364.42" stroke-dashoffset="364.42" class="transition-all duration-500"/>
+
+                    <circle cx="90" cy="90" r="36" fill="none" stroke="#DDF0F8" stroke-width="14" stroke-linecap="round"/>
+                    <circle id="ringStand" cx="90" cy="90" r="36" fill="none" stroke="#5B9EC4" stroke-width="14" stroke-linecap="round"
+                      stroke-dasharray="251.33" stroke-dashoffset="251.33" class="transition-all duration-500"/>
+                  </svg>
+                </div>
+
+                <div class="flex-1 space-y-2 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-1.5 font-bold text-charcoal"><span class="w-2.5 h-2.5 rounded-full bg-[#F07A48]"></span> Move</span>
+                    <span id="ringMoveText" class="font-extrabold text-charcoal tabular-nums">0 / 10.000</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-1.5 font-bold text-charcoal"><span class="w-2.5 h-2.5 rounded-full bg-[#72A85A]"></span> Exercise</span>
+                    <span id="ringExerciseText" class="font-extrabold text-charcoal tabular-nums">0 / 25 mnt</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-1.5 font-bold text-charcoal"><span class="w-2.5 h-2.5 rounded-full bg-[#5B9EC4]"></span> Stand</span>
+                    <span id="ringStandText" class="font-extrabold text-charcoal tabular-nums">0 / 12 jam</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Inset 3-Metric & SOS Monitor Box (Matches reference Distance/Calories/Points box) -->
+              <div class="clay-inset rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="flex items-center gap-1.5 font-bold text-charcoal">
+                    <span id="sosMonitorDot" class="w-2 h-2 rounded-full bg-sage"></span>
+                    SOS Anomaly Monitor
+                  </span>
+                  <span id="sosTimerLabel" class="font-extrabold text-warmgray tabular-nums">Aman (0 / 15 dtk)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-white/80 overflow-hidden">
+                  <div id="sosProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 to-peach transition-all duration-300"></div>
+                </div>
               </div>
             </div>
 
-            <div class="mt-3 pt-2 border-t border-amber-900/10 flex items-center justify-between text-xs font-bold text-charcoal/85">
-              <span>Estimasi Kalori</span>
-              <span id="kpiCaloriesValue" class="font-extrabold text-amber-900 tabular-nums">0 kcal</span>
-            </div>
-          </div>
-
-          <!-- KPI 4: Device Power INA219 (Pastel Blue) -->
-          <div class="clay-sky p-4 sm:p-5 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#6EA2C4] to-[#4A7D9E] clay-icon-3d flex items-center justify-center text-white shrink-0">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <!-- Bottom Card: Wellness Score Semi-Circular Gauge + Profile (Matches Wellness Score) -->
+            <div class="clay-card p-5 flex-1 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-full bg-sky/70 flex items-center justify-center text-charcoal">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-extrabold text-sm text-charcoal leading-tight">Wellness Score</h3>
+                    <span class="inline-block text-[10px] font-extrabold text-sage-dark bg-sage-light px-2 py-0.5 rounded-full mt-0.5">↗ Optimal</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 text-warmgray text-xs font-bold">
+                  <button onclick="switchTab('ai')" class="w-7 h-7 rounded-full hover:bg-cream flex items-center justify-center cursor-pointer">‹</button>
+                  <button onclick="switchTab('settings')" class="w-7 h-7 rounded-full hover:bg-cream flex items-center justify-center cursor-pointer">›</button>
+                </div>
               </div>
-              <span id="kpiBattPctBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/75 text-sky-900">--%</span>
-            </div>
 
-            <div class="mt-3">
-              <p class="text-xs font-bold text-sky-900/80 uppercase tracking-wide">Device Power (INA219)</p>
-              <div class="flex items-baseline gap-1.5 mt-0.5">
-                <span id="kpiVoltValue" class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal tabular-nums">--</span>
-                <span class="text-xs font-bold text-warmgray">V</span>
-              </div>
-            </div>
-
-            <div class="mt-3 pt-2 border-t border-sky-900/10 flex items-center justify-between text-[11px] sm:text-xs font-bold text-charcoal/85 tabular-nums">
-              <span id="kpiCurrentValue">-- mA</span>
-              <span id="kpiPowerValue" class="font-extrabold text-sky-900">-- mW</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 5. MIDDLE 2-COLUMN ROW (Real-time Vitals Overview & Activity Rings + AI) -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-
-          <!-- Left (7 cols): Real-time Vitals Overview Dual-Axis Chart -->
-          <div class="xl:col-span-7 clay-card p-5 sm:p-6 flex flex-col justify-between">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div>
-                <h3 class="font-display font-extrabold text-lg text-charcoal">Real-time Vitals Overview</h3>
-                <p class="text-xs font-semibold text-warmgray">30 sampel terakhir · Heart Rate (bpm) &amp; SpO₂ (%)</p>
-              </div>
-              <div class="flex items-center gap-3">
-                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-charcoal">
-                  <span class="w-2.5 h-2.5 rounded-full bg-[#E9805A]"></span> HR
-                </span>
-                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-charcoal">
-                  <span class="w-2.5 h-2.5 rounded-full bg-[#5B8FB9]"></span> SpO₂
-                </span>
-                <span id="lastActiveBadge" class="clay-inset px-3 py-1 rounded-full text-[11px] font-bold text-warmgray">
-                  Last active: --:--:--
-                </span>
-              </div>
-            </div>
-
-            <div class="relative w-full h-64 sm:h-72">
-              <canvas id="vitalsDualChart"></canvas>
-            </div>
-          </div>
-
-          <!-- Right (5 cols): Activity Rings & Ringkasan AI -->
-          <div class="xl:col-span-5 clay-card p-5 sm:p-6 flex flex-col justify-between gap-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="font-display font-extrabold text-lg text-charcoal">Activity Rings &amp; Ringkasan AI</h3>
-                <p class="text-xs font-semibold text-warmgray">Progres harian &amp; analisis kelelahan</p>
-              </div>
-              <span id="aiFatigueBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sage-light text-sage-dark">
-                Normal
-              </span>
-            </div>
-
-            <!-- Rings + Legend -->
-            <div class="flex flex-col sm:flex-row items-center justify-around gap-4 py-1">
-              <!-- Concentric SVG Activity Rings -->
-              <div class="relative w-44 h-44 shrink-0 flex items-center justify-center">
-                <svg viewBox="0 0 180 180" class="w-full h-full -rotate-90">
-                  <!-- Outer Ring Track & Fill: Move (Steps / 10000) -->
-                  <circle cx="90" cy="90" r="76" fill="none" stroke="#F9D8C9" stroke-width="13" stroke-linecap="round" opacity="0.55"/>
-                  <circle id="ringMove" cx="90" cy="90" r="76" fill="none" stroke="#E9805A" stroke-width="13" stroke-linecap="round"
-                    stroke-dasharray="477.52" stroke-dashoffset="477.52" class="transition-all duration-500"/>
-
-                  <!-- Middle Ring Track & Fill: Exercise (Min / 25) -->
-                  <circle cx="90" cy="90" r="58" fill="none" stroke="#DCEBE3" stroke-width="13" stroke-linecap="round" opacity="0.65"/>
-                  <circle id="ringExercise" cx="90" cy="90" r="58" fill="none" stroke="#57887A" stroke-width="13" stroke-linecap="round"
-                    stroke-dasharray="364.42" stroke-dashoffset="364.42" class="transition-all duration-500"/>
-
-                  <!-- Inner Ring Track & Fill: Stand (Hours / 12) -->
-                  <circle cx="90" cy="90" r="40" fill="none" stroke="#D9E6EE" stroke-width="13" stroke-linecap="round" opacity="0.65"/>
-                  <circle id="ringStand" cx="90" cy="90" r="40" fill="none" stroke="#5B8FB9" stroke-width="13" stroke-linecap="round"
-                    stroke-dasharray="251.33" stroke-dashoffset="251.33" class="transition-all duration-500"/>
+              <!-- Semi-Circular Gauge SVG -->
+              <div class="relative flex flex-col items-center justify-center my-2">
+                <svg viewBox="0 0 220 120" class="w-52 h-28 overflow-visible">
+                  <defs>
+                    <linearGradient id="wellnessArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#B9E3F3"/>
+                      <stop offset="100%" stop-color="#7BC4E2"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Background Track Arc -->
+                  <path d="M 22 108 A 88 88 0 0 1 198 108" fill="none" stroke="#E8ECF2" stroke-width="18" stroke-linecap="round"/>
+                  <!-- Active Score Arc -->
+                  <path id="wellnessGaugeArc" d="M 22 108 A 88 88 0 0 1 198 108" fill="none" stroke="url(#wellnessArcGrad)" stroke-width="18" stroke-linecap="round"
+                    stroke-dasharray="276.46" stroke-dashoffset="69.1" class="transition-all duration-700"/>
                 </svg>
-
-                <!-- Center Live HR Display -->
-                <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-warmgray">Live HR</span>
-                  <span id="ringCenterHr" class="font-display font-extrabold text-xl text-charcoal tabular-nums leading-tight">--</span>
-                  <span class="text-[10px] font-bold text-peach-dark">bpm</span>
+                <div class="absolute bottom-1 text-center">
+                  <span id="wellnessScoreValue" class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal tabular-nums block leading-none">7.5/10</span>
+                  <span id="wellnessScoreLabel" class="text-xs font-bold text-warmgray">Good!</span>
                 </div>
               </div>
 
-              <!-- Ring Metrics Breakdown -->
-              <div class="space-y-2.5 w-full sm:w-auto flex-1">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="flex items-center gap-2 font-bold text-charcoal">
-                    <span class="w-3 h-3 rounded-full bg-[#E9805A]"></span> Move
-                  </span>
-                  <span id="ringMoveText" class="font-extrabold text-charcoal tabular-nums">0 / 10.000</span>
+              <!-- Bottom Mini Profile (uses assets/person.jpeg) -->
+              <div class="flex items-center justify-between gap-2 pt-3 border-t border-charcoal/10">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img src="assets/person.jpeg" alt="Avatar" class="w-9 h-9 rounded-full object-cover border border-white shadow-xs shrink-0" />
+                  <div class="min-w-0">
+                    <p id="sidebarGreeting" class="font-display font-extrabold text-xs text-charcoal truncate">Halo, Tamu!</p>
+                    <p class="text-[11px] font-medium text-warmgray truncate">Pantau kesehatan Anda hari ini</p>
+                  </div>
                 </div>
-                <div class="flex items-center justify-between text-xs">
-                  <span class="flex items-center gap-2 font-bold text-charcoal">
-                    <span class="w-3 h-3 rounded-full bg-[#57887A]"></span> Exercise
-                  </span>
-                  <span id="ringExerciseText" class="font-extrabold text-charcoal tabular-nums">0 / 25 mnt</span>
-                </div>
-                <div class="flex items-center justify-between text-xs">
-                  <span class="flex items-center gap-2 font-bold text-charcoal">
-                    <span class="w-3 h-3 rounded-full bg-[#5B8FB9]"></span> Stand
-                  </span>
-                  <span id="ringStandText" class="font-extrabold text-charcoal tabular-nums">0 / 12 jam</span>
-                </div>
+                <button onclick="switchTab('settings')" class="w-8 h-8 rounded-xl border border-charcoal/15 flex items-center justify-center text-charcoal hover:bg-cream transition cursor-pointer" aria-label="Pengaturan">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M7 7h10v10"/></svg>
+                </button>
               </div>
-            </div>
-
-            <!-- AI Summary Lavender Card -->
-            <div class="clay-lavender p-4">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-purple-950/75">Klasifikasi Aktivitas AI</span>
-                <span id="aiActivityLevelBadge" class="px-3 py-0.5 rounded-full bg-white/85 text-xs font-extrabold text-purple-950">Sedentary</span>
-              </div>
-              <p id="aiAdviceText" class="text-xs font-semibold text-charcoal/85 leading-relaxed">
-                Hubungkan perangkat ESP32 atau aktifkan Mode Demo untuk mulai menganalisis zona detak jantung dan tingkat kelelahan Anda.
-              </p>
             </div>
           </div>
         </div>
 
-        <!-- 6. BOTTOM 2-COLUMN ROW (Data History Last 10 & SOS Monitor / Controls / System Log) -->
+        <!-- BOTTOM 2-COLUMN ROW: Data History (Last 10) & Controls / System Log -->
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
 
           <!-- Left (6 cols): Data History - Last 10 -->
-          <div class="xl:col-span-6 clay-card p-5 sm:p-6 flex flex-col">
-            <div class="flex items-center justify-between mb-4">
+          <div class="xl:col-span-6 clay-card p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
               <div>
-                <h3 class="font-display font-extrabold text-lg text-charcoal">Data History (Last 10)</h3>
+                <h3 class="font-display font-extrabold text-base text-charcoal">Data History (Last 10)</h3>
                 <p class="text-xs font-semibold text-warmgray">10 sampel paket telemetri terbaru</p>
               </div>
-              <button onclick="switchTab('history')" class="text-xs font-extrabold text-sage-dark hover:underline">Lihat Semua →</button>
+              <button onclick="switchTab('history')" class="text-xs font-extrabold text-charcoal bg-sky/50 hover:bg-sky px-3 py-1.5 rounded-full transition cursor-pointer">Lihat Semua →</button>
             </div>
 
-            <div id="last10HistoryList" class="space-y-2.5 flex-1 max-h-[370px] overflow-y-auto pr-1">
-              <div class="clay-inset rounded-2xl p-6 text-center text-xs font-semibold text-warmgray">
+            <div id="last10HistoryList" class="space-y-2 flex-1 max-h-[300px] overflow-y-auto pr-1">
+              <div class="clay-inset rounded-2xl p-5 text-center text-xs font-semibold text-warmgray">
                 Belum ada sampel data. Klik <strong>Connect Device</strong> atau <strong>Mode Demo</strong>.
               </div>
             </div>
           </div>
 
-          <!-- Right (6 cols): SOS Monitor, Export & System Log -->
-          <div class="xl:col-span-6 clay-card p-5 sm:p-6 flex flex-col justify-between gap-4">
-            <!-- SOS Anomaly Monitor Box -->
-            <div class="clay-inset rounded-2xl p-4">
-              <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2">
-                  <span id="sosMonitorDot" class="w-2.5 h-2.5 rounded-full bg-sage"></span>
-                  <span class="font-display font-extrabold text-sm text-charcoal">SOS Anomaly Monitor</span>
-                </div>
-                <span id="sosTimerLabel" class="text-xs font-extrabold text-warmgray tabular-nums">Aman (0 / 15 dtk)</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-white/80 overflow-hidden p-0.5 shadow-inner">
-                <div id="sosProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 to-peach transition-all duration-300"></div>
-              </div>
-              <p class="text-[11px] font-semibold text-warmgray mt-2">
-                Memicu overlay darurat otomatis jika SpO₂ &lt; 90%, HR ≥ 120 bpm, atau HR ≤ 45 bpm selama 15 detik berturut-turut.
-              </p>
-            </div>
-
-            <!-- Action Controls Row -->
-            <div class="flex flex-wrap items-center gap-2.5">
-              <button id="btnSimulateAnomaly" onclick="triggerDemoAnomaly()" class="clay-btn-terracotta px-3.5 py-2 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 active:scale-95">
+          <!-- Right (6 cols): Action Controls & System Log -->
+          <div class="xl:col-span-6 clay-card p-5 flex flex-col justify-between gap-3.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnSimulateAnomaly" onclick="triggerDemoAnomaly()" class="clay-btn-terracotta px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 active:scale-95 cursor-pointer">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                 <span>Simulasi Anomali</span>
               </button>
 
-              <button onclick="exportDataCSV()" class="clay-btn-cream px-3.5 py-2 rounded-2xl text-xs font-extrabold text-charcoal flex items-center gap-1.5 active:scale-95">
-                <span>Export CSV</span>
+              <button onclick="exportDataCSV()" class="clay-btn-cream px-3.5 py-2 rounded-full text-xs font-extrabold text-charcoal active:scale-95 cursor-pointer">
+                Export CSV
               </button>
 
-              <button onclick="exportDataJSON()" class="clay-btn-cream px-3.5 py-2 rounded-2xl text-xs font-extrabold text-charcoal flex items-center gap-1.5 active:scale-95">
-                <span>Export JSON</span>
+              <button onclick="exportDataJSON()" class="clay-btn-cream px-3.5 py-2 rounded-full text-xs font-extrabold text-charcoal active:scale-95 cursor-pointer">
+                Export JSON
               </button>
 
-              <button onclick="clearAllLocalData()" class="px-3.5 py-2 rounded-2xl bg-red-100/80 hover:bg-red-200/80 text-red-800 text-xs font-extrabold transition-all active:scale-95 ml-auto">
+              <button onclick="clearAllLocalData()" class="px-3.5 py-2 rounded-full bg-red-100/80 hover:bg-red-200/80 text-red-800 text-xs font-extrabold transition-all active:scale-95 ml-auto cursor-pointer">
                 Clear Data
               </button>
             </div>
 
-            <!-- Monospace System Log Terminal (Max 200 lines) -->
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <span class="text-xs font-extrabold uppercase tracking-wider text-warmgray">System Log (Maks. 200 Baris)</span>
                 <span id="logLineCounter" class="text-[11px] font-bold text-warmgray tabular-nums">0 baris</span>
               </div>
-              <div id="systemLogTerminal" class="bg-[#262220] text-[#EAE2D8] font-mono text-[11px] leading-relaxed rounded-2xl p-3.5 h-44 overflow-y-auto shadow-inner border border-charcoal/20 space-y-1">
+              <div id="systemLogTerminal" class="bg-[#1C2026] text-[#E6EBF2] font-mono text-[11px] leading-relaxed rounded-2xl p-3.5 h-48 overflow-y-auto shadow-inner border border-charcoal/10 space-y-1">
               </div>
             </div>
           </div>
@@ -779,8 +778,20 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="clay-card p-5 sm:p-6">
-            <h3 class="font-display font-extrabold text-lg text-charcoal mb-1">Grafik Daya &amp; Tegangan INA219</h3>
-            <p class="text-xs font-semibold text-warmgray mb-4">Tegangan Baterai (V) &amp; Konsumsi Daya (mW)</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display font-extrabold text-lg text-charcoal">Grafik Daya &amp; Tegangan INA219</h3>
+                <p class="text-xs font-semibold text-warmgray">16 sampel terakhir · Baterai (V) &amp; Daya (mW)</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-charcoal">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#F07A48]"></span> Tegangan (V)
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-charcoal">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#9ED7ED]"></span> Daya (mW)
+                </span>
+              </div>
+            </div>
             <div class="relative h-64">
               <canvas id="powerDetailChart"></canvas>
             </div>
@@ -2620,7 +2631,39 @@
 
       // 7. Last Active Timestamp & Diagnostics
       const timeStr = new Date(sample.recorded_at).toTimeString().split(' ')[0];
-      document.getElementById('lastActiveBadge').textContent = `Last active: ${timeStr}`;
+      document.getElementById('lastActiveBadge').textContent = `Live · ${timeStr}`;
+      const chartSpo2El = document.getElementById('chartSummarySpo2');
+      if (chartSpo2El) chartSpo2El.textContent = spo2_pct > 0 ? spo2_pct : '--';
+
+      // Segmented Steps Bar (10 segments)
+      const segBar = document.getElementById('stepsSegmentedBar');
+      if (segBar) {
+        const filledCount = Math.max(0, Math.min(10, Math.round(stepPct / 10)));
+        Array.from(segBar.children).forEach((seg, idx) => {
+          seg.className = idx < filledCount
+            ? 'h-2.5 rounded-xs bg-[#A7C957] transition-colors'
+            : 'h-2.5 rounded-xs bg-white/75 transition-colors';
+        });
+      }
+
+      // Wellness Score Semi-Circular Gauge (0 - 10)
+      const gaugeArc = document.getElementById('wellnessGaugeArc');
+      const scoreValEl = document.getElementById('wellnessScoreValue');
+      const scoreLblEl = document.getElementById('wellnessScoreLabel');
+      if (gaugeArc && scoreValEl && scoreLblEl) {
+        let score = 7.0;
+        if (spo2_pct >= 96) score += 1.2;
+        else if (spo2_pct < 92 && spo2_pct > 0) score -= 2.5;
+        if (hr_bpm >= 55 && hr_bpm <= 100) score += 1.0;
+        else if (hr_bpm > 120 || (hr_bpm > 0 && hr_bpm < 48)) score -= 2.0;
+        if (stepPct >= 50) score += 0.6;
+        if (ai.fatigueRisk) score -= 1.2;
+        score = Math.max(1.0, Math.min(9.9, score));
+        gaugeArc.style.strokeDashoffset = (276.46 * (1 - score / 10)).toFixed(2);
+        scoreValEl.textContent = `${score.toFixed(1)}/10`;
+        scoreLblEl.textContent = score >= 8 ? 'Excellent!' : score >= 6 ? 'Good!' : 'Perlu Istirahat';
+      }
+
       document.getElementById('diagSeq').textContent = seq;
       document.getElementById('diagUptime').textContent = `${uptime_s} dtk`;
       document.getElementById('diagLost').textContent = appState.lostPackets;
@@ -2641,8 +2684,8 @@
           labels: [],
           datasets: [{
             data: [],
-            borderColor: '#3B5E54',
-            borderWidth: 2.2,
+            borderColor: '#22262D',
+            borderWidth: 2.4,
             tension: 0.42,
             pointRadius: 0,
             fill: false
@@ -2657,36 +2700,42 @@
         }
       });
 
-      // Dual-Axis Vitals Chart (HR & SpO2, 30 samples)
+      // Dual-Axis Vitals Chart (Clean Pill Bars for HR + Crisp White Line for SpO2)
       const dualCtx = document.getElementById('vitalsDualChart').getContext('2d');
       vitalsDualChart = new Chart(dualCtx, {
-        type: 'line',
+        type: 'bar',
         data: {
           labels: [],
           datasets: [
             {
-              label: 'Heart Rate (bpm)',
-              data: [],
-              borderColor: '#E9805A',
-              backgroundColor: 'rgba(233, 128, 90, 0.14)',
-              borderWidth: 2.8,
-              tension: 0.4,
-              fill: true,
-              pointRadius: 2.5,
-              pointBackgroundColor: '#E9805A',
-              yAxisID: 'yHr'
-            },
-            {
+              type: 'line',
               label: 'SpO₂ (%)',
               data: [],
-              borderColor: '#5B8FB9',
-              backgroundColor: 'rgba(91, 143, 185, 0.12)',
+              borderColor: '#FFFFFF',
+              backgroundColor: 'transparent',
               borderWidth: 2.8,
-              tension: 0.4,
-              fill: true,
-              pointRadius: 2.5,
-              pointBackgroundColor: '#5B8FB9',
-              yAxisID: 'ySpo2'
+              tension: 0.45,
+              fill: false,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              pointHoverBackgroundColor: '#FFFFFF',
+              pointHoverBorderColor: '#1D2229',
+              pointHoverBorderWidth: 2,
+              yAxisID: 'yHr',
+              order: 1
+            },
+            {
+              type: 'bar',
+              label: 'Heart Rate (bpm)',
+              data: [],
+              backgroundColor: '#1D2229',
+              hoverBackgroundColor: '#0F1318',
+              borderRadius: 999,
+              borderSkipped: false,
+              barPercentage: 0.48,
+              categoryPercentage: 0.78,
+              yAxisID: 'yHr',
+              order: 2
             }
           ]
         },
@@ -2697,70 +2746,124 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#2D2926',
-              titleFont: { family: 'Plus Jakarta Sans', weight: '700' },
-              bodyFont: { family: 'Plus Jakarta Sans', weight: '600' },
+              backgroundColor: '#1D2229',
+              titleColor: '#FFFFFF',
+              bodyColor: '#E2E8F0',
+              titleFont: { family: 'Plus Jakarta Sans', weight: '700', size: 12 },
+              bodyFont: { family: 'Plus Jakarta Sans', weight: '600', size: 12 },
               padding: 10,
-              cornerRadius: 12
+              cornerRadius: 12,
+              displayColors: true
             }
           },
           scales: {
             x: {
+              border: { display: false },
               grid: { display: false },
-              ticks: { color: '#7D746D', font: { size: 10, weight: '600' }, maxTicksLimit: 6 }
+              ticks: {
+                color: 'rgba(21, 25, 32, 0.7)',
+                font: { family: 'Plus Jakarta Sans', size: 10, weight: '700' },
+                maxTicksLimit: 6,
+                maxRotation: 0
+              }
             },
             yHr: {
               type: 'linear',
               position: 'left',
               min: 40,
-              max: 170,
-              grid: { color: 'rgba(125, 116, 109, 0.1)' },
-              ticks: { color: '#C9633F', font: { size: 11, weight: '700' } }
-            },
-            ySpo2: {
-              type: 'linear',
-              position: 'right',
-              min: 85,
-              max: 100,
-              grid: { drawOnChartArea: false },
-              ticks: { color: '#4A7D9E', font: { size: 11, weight: '700' } }
+              max: 160,
+              border: { display: false },
+              grid: { color: 'rgba(255, 255, 255, 0.35)', drawTicks: false },
+              ticks: {
+                color: 'rgba(21, 25, 32, 0.65)',
+                font: { family: 'Plus Jakarta Sans', size: 10, weight: '700' },
+                stepSize: 30,
+                padding: 6
+              }
             }
           }
         }
       });
 
-      // Power Detail Chart (Tab Vitals)
+      // Power Detail Chart (Tab Vitals - Clean Pill Bars + Smooth Line)
       const pwrCtx = document.getElementById('powerDetailChart').getContext('2d');
       powerDetailChart = new Chart(pwrCtx, {
-        type: 'line',
+        type: 'bar',
         data: {
           labels: [],
           datasets: [
             {
+              type: 'line',
               label: 'Tegangan (V)',
               data: [],
-              borderColor: '#4A7D9E',
-              borderWidth: 2.5,
-              tension: 0.35,
-              yAxisID: 'yV'
+              borderColor: '#F07A48',
+              backgroundColor: 'transparent',
+              borderWidth: 2.8,
+              tension: 0.42,
+              fill: false,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              pointHoverBackgroundColor: '#F07A48',
+              pointHoverBorderColor: '#FFFFFF',
+              pointHoverBorderWidth: 2,
+              yAxisID: 'yV',
+              order: 1
             },
             {
+              type: 'bar',
               label: 'Daya (mW)',
               data: [],
-              borderColor: '#E9805A',
-              borderWidth: 2.5,
-              tension: 0.35,
-              yAxisID: 'yP'
+              backgroundColor: '#9ED7ED',
+              hoverBackgroundColor: '#7BC4E2',
+              borderRadius: 999,
+              borderSkipped: false,
+              barPercentage: 0.48,
+              categoryPercentage: 0.78,
+              yAxisID: 'yP',
+              order: 2
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1D2229',
+              titleColor: '#FFFFFF',
+              bodyColor: '#E2E8F0',
+              titleFont: { family: 'Plus Jakarta Sans', weight: '700', size: 12 },
+              bodyFont: { family: 'Plus Jakarta Sans', weight: '600', size: 12 },
+              padding: 10,
+              cornerRadius: 12
+            }
+          },
           scales: {
-            x: { ticks: { maxTicksLimit: 6, color: '#7D746D' }, grid: { display: false } },
-            yV: { type: 'linear', position: 'left', min: 3.2, max: 4.3, ticks: { color: '#4A7D9E' } },
-            yP: { type: 'linear', position: 'right', min: 0, max: 400, grid: { drawOnChartArea: false }, ticks: { color: '#E9805A' } }
+            x: {
+              border: { display: false },
+              grid: { display: false },
+              ticks: { maxTicksLimit: 6, maxRotation: 0, color: '#6E7785', font: { family: 'Plus Jakarta Sans', size: 10, weight: '700' } }
+            },
+            yV: {
+              type: 'linear',
+              position: 'left',
+              min: 3.2,
+              max: 4.4,
+              border: { display: false },
+              grid: { color: 'rgba(21, 25, 32, 0.06)', drawTicks: false },
+              ticks: { stepSize: 0.3, color: '#C95426', font: { family: 'Plus Jakarta Sans', size: 10, weight: '700' }, padding: 6 }
+            },
+            yP: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 400,
+              border: { display: false },
+              grid: { drawOnChartArea: false, drawTicks: false },
+              ticks: { stepSize: 100, color: '#4A7D9E', font: { family: 'Plus Jakarta Sans', size: 10, weight: '700' }, padding: 6 }
+            }
           }
         }
       });
@@ -2781,16 +2884,18 @@
       }
 
       if (vitalsDualChart) {
-        vitalsDualChart.data.labels = labels;
-        vitalsDualChart.data.datasets[0].data = hrData;
-        vitalsDualChart.data.datasets[1].data = spo2Data;
+        const slice16 = slice30.slice(-16);
+        vitalsDualChart.data.labels = slice16.map((r) => new Date(r.recorded_at).toTimeString().split(' ')[0]);
+        vitalsDualChart.data.datasets[0].data = slice16.map((r) => r.spo2_pct);
+        vitalsDualChart.data.datasets[1].data = slice16.map((r) => r.hr_bpm);
         vitalsDualChart.update('none');
       }
 
       if (powerDetailChart) {
-        powerDetailChart.data.labels = labels;
-        powerDetailChart.data.datasets[0].data = voltData;
-        powerDetailChart.data.datasets[1].data = powerData;
+        const slice16 = slice30.slice(-16);
+        powerDetailChart.data.labels = slice16.map((r) => new Date(r.recorded_at).toTimeString().split(' ')[0]);
+        powerDetailChart.data.datasets[0].data = slice16.map((r) => r.volt_v);
+        powerDetailChart.data.datasets[1].data = slice16.map((r) => r.power_mw);
         powerDetailChart.update('none');
       }
     }
@@ -2885,13 +2990,13 @@
 
       document.getElementById('pageTitle').textContent = TAB_TITLES[tabKey] || 'Dashboard';
 
-      // Desktop nav button styling
+      // Desktop top pill nav button styling
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         const active = btn.dataset.nav === tabKey;
         if (active) {
-          btn.className = 'nav-btn clay-nav-active w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold transition-all active:scale-95';
+          btn.className = 'nav-btn nav-pill-active px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-2 transition-all active:scale-95 cursor-pointer';
         } else {
-          btn.className = 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-sage-dark hover:bg-cream/40 transition-all active:scale-95';
+          btn.className = 'nav-btn px-4 py-2 rounded-full text-xs font-bold text-warmgray hover:text-charcoal hover:bg-white/70 flex items-center gap-2 transition-all active:scale-95 cursor-pointer';
         }
       });
 
@@ -2899,7 +3004,7 @@
       document.querySelectorAll('.nav-btn-mobile').forEach((btn) => {
         const active = btn.dataset.nav === tabKey;
         btn.className = active
-          ? 'nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-charcoal bg-sage-light/70'
+          ? 'nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-charcoal bg-[#9ED7ED]'
           : 'nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-warmgray';
       });
 
@@ -2909,6 +3014,7 @@
     function toggleMobileDrawer(open) {
       const sidebar = document.getElementById('appSidebar');
       const backdrop = document.getElementById('mobileDrawerBackdrop');
+      if (!sidebar || !backdrop) return;
       if (open) {
         sidebar.classList.remove('-translate-x-[120%]');
         backdrop.classList.remove('hidden');
