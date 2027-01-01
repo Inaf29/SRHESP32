@@ -1253,6 +1253,13 @@
                 </div>
               </div>
 
+              <div>
+                <label class="block text-xs font-extrabold text-charcoal mb-1.5">Nomor HP Darurat SOS (WhatsApp / Telp)</label>
+                <input id="profileSosPhoneInput" type="tel" placeholder="Contoh: 081234567890 atau +6281234567890"
+                  class="w-full px-4 py-2.5 rounded-2xl clay-inset text-sm font-semibold text-charcoal tabular-nums focus:outline-none focus:ring-2 focus:ring-peach" />
+                <p class="text-[11px] font-semibold text-warmgray mt-1">Digunakan sebagai kontak tujuan darurat saat sinyal SOS aktif.</p>
+              </div>
+
               <div class="flex items-center justify-between pt-2">
                 <span id="profileSaveHint" class="text-xs font-bold text-sage-dark"></span>
                 <button type="submit"
@@ -1463,9 +1470,17 @@
         </div>
       </div>
 
+      <div id="sosTargetPhoneBadge" class="mb-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF2F6] text-xs font-bold text-charcoal">
+        Kontak SOS: Belum diatur
+      </div>
+
       <div id="sosDispatchedNotice"
-        class="hidden mb-4 p-3.5 rounded-2xl bg-red-100 text-red-900 text-xs font-extrabold border border-red-200">
-        Sinyal darurat SOS telah dikirim dan dicatat ke riwayat keamanan!
+        class="hidden mb-4 p-3.5 rounded-2xl bg-red-100 text-red-900 text-xs font-extrabold border border-red-200 space-y-2">
+        <p id="sosDispatchedText">Sinyal darurat SOS telah dikirim dan dicatat ke riwayat keamanan!</p>
+        <div id="sosQuickContactActions" class="hidden flex flex-wrap items-center justify-center gap-2 pt-1">
+          <a id="sosWaLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700 transition">Kirim WhatsApp SOS</a>
+          <a id="sosTelLink" href="#" class="px-3.5 py-1.5 rounded-full bg-[#22262D] text-white text-xs font-extrabold hover:bg-charcoal transition">Panggil Darurat</a>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1624,7 +1639,8 @@
       profile: {
         full_name: 'Tamu',
         age: 22,
-        target_steps: 10000
+        target_steps: 10000,
+        emergency_contact: ''
       },
 
       // BLE & Session
@@ -2202,6 +2218,14 @@
       const ring = document.getElementById('sosCountdownRing');
       if (ring) ring.style.strokeDashoffset = '0';
 
+      const phone = (appState.profile.emergency_contact || '').trim();
+      const targetBadge = document.getElementById('sosTargetPhoneBadge');
+      if (targetBadge) {
+        targetBadge.textContent = phone ? `Kontak SOS: ${phone}` : 'Kontak SOS: Belum diatur (isi di Pengaturan)';
+      }
+      const quickActions = document.getElementById('sosQuickContactActions');
+      if (quickActions) quickActions.classList.add('hidden');
+
       const cancelBtn = document.getElementById('btnCancelSos');
       const dispatchBtn = document.getElementById('btnDispatchSosNow');
       if (cancelBtn) cancelBtn.textContent = 'Saya baik-baik saja';
@@ -2272,6 +2296,27 @@
       if (ring) ring.style.strokeDashoffset = '339.29';
 
       document.getElementById('sosDispatchedNotice').classList.remove('hidden');
+
+      const phone = (appState.profile.emergency_contact || '').trim();
+      const dispatchedText = document.getElementById('sosDispatchedText');
+      const quickActions = document.getElementById('sosQuickContactActions');
+      if (phone) {
+        const cleanDigits = phone.replace(/[^\d+]/g, '');
+        const waDigits = cleanDigits.startsWith('0')
+          ? '62' + cleanDigits.slice(1)
+          : cleanDigits.replace(/^\+/, '');
+        const s = appState.latestSample || { hr_bpm: '--', spo2_pct: '--', volt_v: '--' };
+        const waMsg = encodeURIComponent(
+          `[DARURAT SOS SRH] ${appState.profile.full_name || 'Pengguna'} butuh bantuan! Alasan: ${appState.sosTriggerReason} (HR: ${s.hr_bpm} bpm, SpO2: ${s.spo2_pct}%)`
+        );
+        document.getElementById('sosWaLink').href = `https://wa.me/${waDigits}?text=${waMsg}`;
+        document.getElementById('sosTelLink').href = `tel:${cleanDigits}`;
+        if (dispatchedText) dispatchedText.textContent = `Sinyal SOS dicatat! Hubungi nomor darurat ${phone} di bawah ini:`;
+        if (quickActions) quickActions.classList.remove('hidden');
+      } else {
+        if (dispatchedText) dispatchedText.textContent = 'Sinyal darurat SOS telah dicatat ke riwayat keamanan!';
+        if (quickActions) quickActions.classList.add('hidden');
+      }
 
       const dispatchBtn = document.getElementById('btnDispatchSosNow');
       if (dispatchBtn) {
@@ -2710,7 +2755,8 @@
           appState.profile = {
             full_name: prof.full_name || user.user_metadata?.full_name || user.email.split('@')[0],
             age: prof.age || user.user_metadata?.age || 22,
-            target_steps: prof.target_steps || 10000
+            target_steps: prof.target_steps || 10000,
+            emergency_contact: prof.emergency_contact || ''
           };
         } else {
           appState.profile.full_name = user.user_metadata?.full_name || user.email.split('@')[0];
@@ -2829,8 +2875,9 @@
       const full_name = document.getElementById('profileNameInput').value.trim() || 'Tamu';
       const age = Math.min(120, Math.max(5, parseInt(document.getElementById('profileAgeInput').value, 10) || 22));
       const target_steps = Math.max(1000, parseInt(document.getElementById('profileTargetStepsInput').value, 10) || 10000);
+      const emergency_contact = document.getElementById('profileSosPhoneInput').value.trim();
 
-      appState.profile = { full_name, age, target_steps };
+      appState.profile = { full_name, age, target_steps, emergency_contact };
       localStorage.setItem('srhv1_guest_profile', JSON.stringify(appState.profile));
       applyProfileToUI();
       await sendAgeConfigToEsp32(age);
@@ -2841,13 +2888,14 @@
           full_name,
           age,
           target_steps,
+          emergency_contact: emergency_contact || null,
           updated_at: new Date().toISOString()
         });
         if (!error) {
-          addSystemLog(`Profil diperbarui ke Supabase (Usia ${age} thn, Target ${target_steps} langkah).`, 'OK');
+          addSystemLog(`Profil diperbarui ke Supabase (Usia ${age} thn, Target ${target_steps} langkah, SOS: ${emergency_contact || '-'}).`, 'OK');
         }
       } else {
-        addSystemLog(`Profil lokal diperbarui (Usia ${age} thn, Target ${target_steps} langkah).`, 'OK');
+        addSystemLog(`Profil lokal diperbarui (Usia ${age} thn, Target ${target_steps} langkah, SOS: ${emergency_contact || '-'}).`, 'OK');
       }
 
       const hint = document.getElementById('profileSaveHint');
@@ -3000,6 +3048,8 @@
       document.getElementById('profileNameInput').value = name;
       document.getElementById('profileAgeInput').value = appState.profile.age;
       document.getElementById('profileTargetStepsInput').value = appState.profile.target_steps;
+      const sosPhoneInput = document.getElementById('profileSosPhoneInput');
+      if (sosPhoneInput) sosPhoneInput.value = appState.profile.emergency_contact || '';
 
       // Update AI Age Formulas
       const aiSample = evaluateAiHealth(0, 0, 0);
