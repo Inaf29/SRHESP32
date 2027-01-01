@@ -2383,6 +2383,7 @@
         addSystemLog(`Gagal kirim ntfy.sh (HTTP ${res.status}).`, 'WARN');
         return false;
       } catch (err) {
+        addSystemLog(`Info fetch ntfy (${err.message}), mencoba mode no-cors...`, 'INFO');
         // Fallback no-cors untuk browser yang memblokir response CORS dari file://
         try {
           await fetch(url, {
