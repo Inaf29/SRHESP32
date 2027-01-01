@@ -1260,6 +1260,19 @@
                 <p class="text-[11px] font-semibold text-warmgray mt-1">Digunakan sebagai kontak tujuan darurat saat sinyal SOS aktif.</p>
               </div>
 
+              <div>
+                <label class="block text-xs font-extrabold text-charcoal mb-1.5">Topik Alarm Darurat Otomatis (ntfy.sh)</label>
+                <div class="flex gap-2">
+                  <input id="profileNtfyTopicInput" type="text" placeholder="Contoh: srh-darurat-keluarga01"
+                    class="flex-1 px-4 py-2.5 rounded-2xl clay-inset text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-sky" />
+                  <button type="button" onclick="testNtfyNotification()"
+                    class="px-3.5 py-2.5 rounded-2xl clay-btn-dark text-xs font-extrabold whitespace-nowrap active:scale-95 cursor-pointer">
+                    Test Alarm
+                  </button>
+                </div>
+                <p class="text-[11px] font-semibold text-warmgray mt-1">Pasang app <strong>ntfy</strong> di HP keluarga &amp; subscribe ke topik ini agar HP berbunyi otomatis tanpa klik saat SOS.</p>
+              </div>
+
               <div class="flex items-center justify-between pt-2">
                 <span id="profileSaveHint" class="text-xs font-bold text-sage-dark"></span>
                 <button type="submit"
@@ -1639,7 +1652,8 @@
         full_name: 'Tamu',
         age: 22,
         target_steps: 10000,
-        emergency_contact: ''
+        emergency_contact: '',
+        ntfy_topic: ''
       },
 
       // BLE & Session
@@ -2297,14 +2311,24 @@
       document.getElementById('sosDispatchedNotice').classList.remove('hidden');
 
       const phone = (appState.profile.emergency_contact || '').trim();
+      const ntfyTopic = (appState.profile.ntfy_topic || '').trim();
       const dispatchedText = document.getElementById('sosDispatchedText');
       const quickActions = document.getElementById('sosQuickContactActions');
+
+      if (ntfyTopic) {
+        sendNtfySosAlert(ntfyTopic, false);
+      }
+
       if (phone) {
         const cleanDigits = phone.replace(/[^\d+]/g, '');
         const telUrl = `tel:${cleanDigits}`;
         const telLink = document.getElementById('sosTelLink');
         if (telLink) telLink.href = telUrl;
-        if (dispatchedText) dispatchedText.textContent = `Sinyal SOS dicatat! Memulai panggilan darurat ke ${phone}...`;
+        if (dispatchedText) {
+          dispatchedText.textContent = ntfyTopic
+            ? `Alarm ntfy.sh (${ntfyTopic}) terkirim otomatis & memanggil ${phone}...`
+            : `Sinyal SOS dicatat! Memulai panggilan darurat ke ${phone}...`;
+        }
         if (quickActions) quickActions.classList.remove('hidden');
 
         // Otomatis panggil nomor darurat
@@ -2312,7 +2336,11 @@
           window.location.href = telUrl;
         } catch (e) {}
       } else {
-        if (dispatchedText) dispatchedText.textContent = 'Sinyal darurat SOS telah dicatat! (Nomor HP darurat belum diatur di Pengaturan)';
+        if (dispatchedText) {
+          dispatchedText.textContent = ntfyTopic
+            ? `Alarm darurat otomatis terkirim ke ntfy.sh/${ntfyTopic}!`
+            : 'Sinyal darurat SOS telah dicatat! (Atur Nomor HP / Topik ntfy.sh di Pengaturan)';
+        }
         if (quickActions) quickActions.classList.add('hidden');
       }
 
@@ -2327,6 +2355,57 @@
 
       addSystemLog(`SINYAL DARURAT SOS DIKIRIM (${outcomeType})!`, 'SOS');
       await recordSosOutcome(outcomeType);
+    }
+
+    async function sendNtfySosAlert(topic, isTest = false) {
+      const cleanTopic = String(topic || '').trim().replace(/^https?:\/\/ntfy\.sh\//i, '').replace(/[^a-zA-Z0-9_-]/g, '');
+      if (!cleanTopic) return false;
+
+      const s = appState.latestSample || { hr_bpm: '--', spo2_pct: '--', volt_v: '--' };
+      const title = isTest
+        ? 'TES ALARM - Health Monitor SRH'
+        : `DARURAT SOS - ${appState.profile.full_name || 'Pengguna'}`;
+      const body = isTest
+        ? `Tes notifikasi darurat berhasil! Perangkat ${appState.profile.full_name || 'Pengguna'} siap mengirim alarm ke topik "${cleanTopic}".`
+        : `PERINGATAN DARURAT! ${appState.profile.full_name || 'Pengguna'} membutuhkan bantuan.\nAlasan: ${appState.sosTriggerReason}\nHR: ${s.hr_bpm} bpm | SpO2: ${s.spo2_pct}%\nWaktu: ${new Date().toLocaleTimeString('id-ID')}`;
+
+      try {
+        const res = await fetch(`https://ntfy.sh/${encodeURIComponent(cleanTopic)}`, {
+          method: 'POST',
+          headers: {
+            'Title': title,
+            'Priority': isTest ? 'high' : 'urgent',
+            'Tags': isTest ? 'white_check_mark,bell' : 'rotating_light,sos,heart'
+          },
+          body
+        });
+        if (res.ok) {
+          addSystemLog(`Notifikasi ntfy.sh terkirim ke topik "${cleanTopic}".`, 'OK');
+          return true;
+        }
+        addSystemLog(`Gagal kirim ntfy.sh (HTTP ${res.status}).`, 'WARN');
+        return false;
+      } catch (err) {
+        addSystemLog(`Gagal terhubung ke ntfy.sh: ${err.message}`, 'WARN');
+        return false;
+      }
+    }
+
+    async function testNtfyNotification() {
+      const input = document.getElementById('profileNtfyTopicInput');
+      const topic = input ? input.value.trim() : '';
+      if (!topic) {
+        alert('Isi nama Topik ntfy.sh terlebih dahulu (contoh: srh-darurat-keluarga01).');
+        return;
+      }
+      appState.profile.ntfy_topic = topic;
+      localStorage.setItem('srhv1_guest_profile', JSON.stringify(appState.profile));
+      const ok = await sendNtfySosAlert(topic, true);
+      const hint = document.getElementById('profileSaveHint');
+      if (hint) {
+        hint.textContent = ok ? `Tes alarm terkirim ke ntfy.sh/${topic}!` : 'Gagal mengirim tes alarm.';
+        setTimeout(() => { hint.textContent = ''; }, 3500);
+      }
     }
 
     async function recordSosOutcome(outcome) {
@@ -2874,8 +2953,9 @@
       const age = Math.min(120, Math.max(5, parseInt(document.getElementById('profileAgeInput').value, 10) || 22));
       const target_steps = Math.max(1000, parseInt(document.getElementById('profileTargetStepsInput').value, 10) || 10000);
       const emergency_contact = document.getElementById('profileSosPhoneInput').value.trim();
+      const ntfy_topic = (document.getElementById('profileNtfyTopicInput')?.value || '').trim();
 
-      appState.profile = { full_name, age, target_steps, emergency_contact };
+      appState.profile = { full_name, age, target_steps, emergency_contact, ntfy_topic };
       localStorage.setItem('srhv1_guest_profile', JSON.stringify(appState.profile));
       applyProfileToUI();
       await sendAgeConfigToEsp32(age);
@@ -3048,6 +3128,8 @@
       document.getElementById('profileTargetStepsInput').value = appState.profile.target_steps;
       const sosPhoneInput = document.getElementById('profileSosPhoneInput');
       if (sosPhoneInput) sosPhoneInput.value = appState.profile.emergency_contact || '';
+      const ntfyInput = document.getElementById('profileNtfyTopicInput');
+      if (ntfyInput) ntfyInput.value = appState.profile.ntfy_topic || '';
 
       // Update AI Age Formulas
       const aiSample = evaluateAiHealth(0, 0, 0);
