@@ -1478,8 +1478,7 @@
         class="hidden mb-4 p-3.5 rounded-2xl bg-red-100 text-red-900 text-xs font-extrabold border border-red-200 space-y-2">
         <p id="sosDispatchedText">Sinyal darurat SOS telah dikirim dan dicatat ke riwayat keamanan!</p>
         <div id="sosQuickContactActions" class="hidden flex flex-wrap items-center justify-center gap-2 pt-1">
-          <a id="sosWaLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700 transition">Kirim WhatsApp SOS</a>
-          <a id="sosTelLink" href="#" class="px-3.5 py-1.5 rounded-full bg-[#22262D] text-white text-xs font-extrabold hover:bg-charcoal transition">Panggil Darurat</a>
+          <a id="sosTelLink" href="#" class="px-4 py-1.5 rounded-full bg-[#22262D] text-white text-xs font-extrabold hover:bg-charcoal transition">Panggil Ulang Darurat</a>
         </div>
       </div>
 
@@ -2302,19 +2301,18 @@
       const quickActions = document.getElementById('sosQuickContactActions');
       if (phone) {
         const cleanDigits = phone.replace(/[^\d+]/g, '');
-        const waDigits = cleanDigits.startsWith('0')
-          ? '62' + cleanDigits.slice(1)
-          : cleanDigits.replace(/^\+/, '');
-        const s = appState.latestSample || { hr_bpm: '--', spo2_pct: '--', volt_v: '--' };
-        const waMsg = encodeURIComponent(
-          `[DARURAT SOS SRH] ${appState.profile.full_name || 'Pengguna'} butuh bantuan! Alasan: ${appState.sosTriggerReason} (HR: ${s.hr_bpm} bpm, SpO2: ${s.spo2_pct}%)`
-        );
-        document.getElementById('sosWaLink').href = `https://wa.me/${waDigits}?text=${waMsg}`;
-        document.getElementById('sosTelLink').href = `tel:${cleanDigits}`;
-        if (dispatchedText) dispatchedText.textContent = `Sinyal SOS dicatat! Hubungi nomor darurat ${phone} di bawah ini:`;
+        const telUrl = `tel:${cleanDigits}`;
+        const telLink = document.getElementById('sosTelLink');
+        if (telLink) telLink.href = telUrl;
+        if (dispatchedText) dispatchedText.textContent = `Sinyal SOS dicatat! Memulai panggilan darurat ke ${phone}...`;
         if (quickActions) quickActions.classList.remove('hidden');
+
+        // Otomatis panggil nomor darurat
+        try {
+          window.location.href = telUrl;
+        } catch (e) {}
       } else {
-        if (dispatchedText) dispatchedText.textContent = 'Sinyal darurat SOS telah dicatat ke riwayat keamanan!';
+        if (dispatchedText) dispatchedText.textContent = 'Sinyal darurat SOS telah dicatat! (Nomor HP darurat belum diatur di Pengaturan)';
         if (quickActions) quickActions.classList.add('hidden');
       }
 
