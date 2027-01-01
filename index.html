@@ -2369,14 +2369,11 @@
         ? `Tes notifikasi darurat berhasil! Perangkat ${appState.profile.full_name || 'Pengguna'} siap mengirim alarm ke topik "${cleanTopic}".`
         : `PERINGATAN DARURAT! ${appState.profile.full_name || 'Pengguna'} membutuhkan bantuan.\nAlasan: ${appState.sosTriggerReason}\nHR: ${s.hr_bpm} bpm | SpO2: ${s.spo2_pct}%\nWaktu: ${new Date().toLocaleTimeString('id-ID')}`;
 
+      const url = `https://ntfy.sh/${encodeURIComponent(cleanTopic)}?title=${encodeURIComponent(title)}&priority=${isTest ? 'high' : 'urgent'}&tags=${isTest ? 'white_check_mark,bell' : 'rotating_light,sos,heart'}`;
+
       try {
-        const res = await fetch(`https://ntfy.sh/${encodeURIComponent(cleanTopic)}`, {
+        const res = await fetch(url, {
           method: 'POST',
-          headers: {
-            'Title': title,
-            'Priority': isTest ? 'high' : 'urgent',
-            'Tags': isTest ? 'white_check_mark,bell' : 'rotating_light,sos,heart'
-          },
           body
         });
         if (res.ok) {
@@ -2386,8 +2383,19 @@
         addSystemLog(`Gagal kirim ntfy.sh (HTTP ${res.status}).`, 'WARN');
         return false;
       } catch (err) {
-        addSystemLog(`Gagal terhubung ke ntfy.sh: ${err.message}`, 'WARN');
-        return false;
+        // Fallback no-cors untuk browser yang memblokir response CORS dari file://
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            body
+          });
+          addSystemLog(`Notifikasi ntfy.sh dikirim (mode no-cors) ke "${cleanTopic}".`, 'OK');
+          return true;
+        } catch (err2) {
+          addSystemLog(`Gagal terhubung ke ntfy.sh: ${err2.message}`, 'WARN');
+          return false;
+        }
       }
     }
 
